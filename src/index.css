@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+/* Design tokens — see CLAUDE.md */
+@theme {
+  --color-ink: #121110;
+  --color-paper: #f2eadb;
+  --color-paper-light: #fbf6ee;
+  --color-red: #c23b22;
+  --color-green: #1f4a3a;
+  --color-brass: #b8893a;
+
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
