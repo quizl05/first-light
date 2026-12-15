@@ -12,6 +12,8 @@ Goal: show modern frontend craft — smooth motion, a GSAP radial menu with a ma
 - Respect `prefers-reduced-motion` in every animation (reduced = no movement, simple fades).
 - Mobile matters: hover effects get tap equivalents; no dock effect on touch.
 - Keep dependencies minimal. Ask before adding a library not listed below.
+- Tracked uppercase nav labels are an approved exception to hallmark — the owner waives that rule.
+- After finishing a stage: git add, commit with message 'Stage N: <name>', then report.
 
 ## Stack
 Vite + React + TypeScript + Tailwind CSS, gsap + @gsap/react (useGSAP), lenis, react-router-dom.
@@ -48,7 +50,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 
 ## Stages (update the checkbox when a step is done)
 - [x] 1. Project setup (Vite, deps, fonts, Tailwind tokens, two empty routes, folders)
-- [ ] 2. Base layout: typography scale, global styles, section/container primitives
+- [x] 2. Base layout: typography scale, global styles, section/container primitives
 - [ ] 3. Navbar (static)
 - [ ] 4. Hero header (static) + emblem SVG (static)
 - [ ] 5. Slider markup (static, no swipe)

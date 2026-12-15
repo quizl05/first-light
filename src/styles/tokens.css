@@ -1,0 +1,52 @@
+/*
+ * Design tokens, from CLAUDE.md and design/Design tokens + photo rules.png.
+ * Fluid values run from a 390px to a 1440px viewport:
+ *   clamp(min, min - (max - min) * 390 / 1050 + (max - min) / 1050 * 100vw, max)
+ */
+@theme {
+  /* Brand colours */
+  --color-ink: #121110;
+  --color-ink-soft: #3b3833; /* secondary text on paper */
+  --color-paper: #f2eadb;
+  --color-paper-light: #fbf6ee; /* small text on red (4.9 : 1) */
+  --color-paper-deep: #eae0ce; /* soft arcs, empty photo slots */
+  --color-red: #c23b22;
+  --color-green: #1f4a3a;
+  --color-brass: #b8893a; /* accents only: hairlines, sun, round button */
+  --color-brass-text: #7a5a22; /* small brass-coloured text on paper (5.3 : 1) */
+
+  /* Faces */
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+
+  /* Radii: pills and arch tops, sections 48 → 32 on mobile, slides, cards, small frames */
+  --radius-pill: 999px;
+  --radius-section: clamp(2rem, 1.6286rem + 1.5238vw, 3rem);
+  --radius-slide: 2.5rem;
+  --radius-card: 2rem;
+  --radius-frame: 1.5rem;
+
+  /* Layout */
+  --container-page: 90rem; /* 1440px content cap; past it the gutters grow */
+  --spacing-inset: clamp(0.625rem, 0.3929rem + 0.9524vw, 1.25rem); /* rounded block inset 10 → 20 */
+  --spacing-section: clamp(3.5rem, 2.5714rem + 3.8095vw, 6rem); /* section padding 56 → 96 */
+
+  /* Motion */
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1); /* UI ease-out, 340–700ms */
+  --ease-sweep: cubic-bezier(0.65, 0, 0.25, 1); /* slider and page sweep, 800–900ms */
+}
+
+/* Surface-aware colours: resolve at the point of use, so `text-muted` is right on every section. */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-label: var(--label);
+  --color-line: var(--line);
+}
+
+:root {
+  /* Page gutter 20 → 48. Inside a rounded section it becomes 20 → 68 (see .section-rounded). */
+  --gutter: clamp(1.25rem, 0.6rem + 2.6667vw, 3rem);
+}

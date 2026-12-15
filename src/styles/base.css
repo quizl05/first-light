@@ -1,0 +1,150 @@
+/*
+ * Surfaces. Each sets the colours its content uses:
+ *   fg      main text        muted   secondary text
+ *   accent  italic 2nd lines label   tiny caps labels
+ *   line    1px separators   focus-inner  contrast ring under the brass focus ring
+ * Brass text appears only on ink, and on green only at 24px+ (the italic second line).
+ */
+@layer base {
+  :root,
+  .surface-paper {
+    --surface: var(--color-paper);
+    --fg: var(--color-ink);
+    --muted: var(--color-ink-soft);
+    --accent: var(--color-ink);
+    --label: var(--color-ink);
+    --line: color-mix(in oklab, var(--color-ink) 18%, transparent);
+    --focus-inner: var(--color-ink);
+  }
+
+  .surface-ink {
+    --surface: var(--color-ink);
+    --fg: var(--color-paper);
+    --muted: var(--color-paper-deep);
+    --accent: var(--color-brass);
+    --label: var(--color-brass);
+    --line: color-mix(in oklab, var(--color-paper) 16%, transparent);
+    --focus-inner: transparent;
+  }
+
+  .surface-green {
+    --surface: var(--color-green);
+    --fg: var(--color-paper);
+    --muted: var(--color-paper-deep);
+    --accent: var(--color-brass);
+    --label: var(--color-paper);
+    --line: color-mix(in oklab, var(--color-paper) 18%, transparent);
+    --focus-inner: transparent;
+  }
+
+  .surface-red {
+    --surface: var(--color-red);
+    --fg: var(--color-paper-light);
+    --muted: var(--color-paper-light);
+    --accent: var(--color-paper-light);
+    --label: var(--color-paper-light);
+    --line: color-mix(in oklab, var(--color-paper-light) 28%, transparent);
+    --focus-inner: var(--color-paper-light);
+  }
+
+  .surface-paper,
+  .surface-ink,
+  .surface-green,
+  .surface-red {
+    background-color: var(--surface);
+    color: var(--fg);
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scrollbar-color: var(--color-ink-soft) var(--color-paper);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-size: clamp(1rem, 0.9768rem + 0.0952vw, 1.0625rem);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  /* No default margins (Tailwind preflight resets most; stated here so it holds). */
+  h1, h2, h3, h4, h5, h6, p, figure, blockquote, ul, ol, dl, dd {
+    margin: 0;
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: inherit;
+    font-synthesis: none;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img, svg, video {
+    display: block;
+    max-width: 100%;
+  }
+
+  button:not(:disabled),
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  /* Selection */
+  ::selection {
+    background-color: var(--color-brass);
+    color: var(--color-ink);
+  }
+  .surface-red ::selection,
+  .surface-red::selection {
+    background-color: var(--color-ink);
+    color: var(--color-paper-light);
+  }
+
+  /*
+   * Focus: a brass ring, shown instantly. On paper and red brass alone is under 3 : 1,
+   * so a 2px inner ring in ink / paper-light sits directly under it.
+   */
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-inner);
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* A rounded section widens the inner gutter: content sits 30px (mobile) → 88px (1440) from the viewport edge. */
+.section-rounded {
+  --gutter: clamp(1.25rem, 0.1357rem + 4.5714vw, 4.25rem);
+}

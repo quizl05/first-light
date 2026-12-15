@@ -1,24 +1,11 @@
+/* Hallmark · shape: design system, base layout only (no page sections yet) · genre: editorial · theme: custom (pinned by the /design frames and CLAUDE.md) · job: visit · idea: "a coffee bar that opens at seven, set like a morning menu card: serif heads, enamel colour blocks, one brass accent" · vibe: "enamel red, bottle green, brass, early light"
+ * paper: oklch(0.94 0.02 82) · accent: oklch(0.55 0.17 33) · display: Instrument Serif · body: Geist · hero: not built at this stage · nav: not built · footer: not built · imagery: cut-out product photographs, later stages · signature: the emblem's radial menu, stages 9 and 10
+ * axes: cream/serif/enamel-red · posture: colour blocks per section · contrast: pass · fold: n/a · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the palette and faces are fixed by the brief, so variety lives in the block rhythm and the arch and circle masks, not in the system */
+/* Hallmark · waive 65 · the prompt pins it: CLAUDE.md and the /design token sheet fix the paper (#F2EADB), Instrument Serif and enamel red (#C23B22) · First Light is a coffee bar that opens at seven and its brand sheet is the design source of truth */
+/* Note: tracked uppercase labels (type-nav-caps) are a Floor 9 finding; kept on purpose because the brief and the /design frames specify them for First Light's nav and labels. */
+
 @import 'tailwindcss';
-
-/* Design tokens — see CLAUDE.md */
-@theme {
-  --color-ink: #121110;
-  --color-paper: #f2eadb;
-  --color-paper-light: #fbf6ee;
-  --color-red: #c23b22;
-  --color-green: #1f4a3a;
-  --color-brass: #b8893a;
-
-  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-}
-
-@layer base {
-  html {
-    background-color: var(--color-paper);
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-}
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/type.css';

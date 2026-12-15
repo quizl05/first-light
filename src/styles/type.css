@@ -1,0 +1,82 @@
+/*
+ * Type scale, from the /design token sheet. Desktop size at 1440, mobile at 390, fluid between.
+ * Colour is not part of a type style: pair with text-fg, text-muted, text-accent, text-label.
+ */
+
+/* 140 → 78 · hero and menu intro */
+@utility type-display-xl {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.875rem, 3.4357rem + 5.9048vw, 8.75rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+}
+
+/* 128 → 68 · section headings */
+@utility type-display-l {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4.25rem, 2.8571rem + 5.7143vw, 8rem);
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+}
+
+/* 62 → 40 · slide titles */
+@utility type-display-m {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 1.9893rem + 2.0952vw, 3.875rem);
+  line-height: 0.92;
+}
+
+/* 72 → 38 · the italic second line under a display L head */
+@utility type-display-italic {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(2.375rem, 1.5857rem + 3.2381vw, 4.5rem);
+  line-height: 0.9;
+}
+
+/* 36 → 24 · menu item names */
+@utility type-item {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.2214rem + 1.1429vw, 2.25rem);
+  line-height: 1;
+}
+
+/* 17 → 16 · lead and body text */
+@utility type-body {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(1rem, 0.9768rem + 0.0952vw, 1.0625rem);
+  line-height: 1.5;
+}
+
+/* 15 → 14 · descriptions in lists */
+@utility type-small {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  font-size: clamp(0.875rem, 0.8518rem + 0.0952vw, 0.9375rem);
+  line-height: 1.45;
+}
+
+/* 11 → 9.5 · nav links and labels, caps only */
+@utility type-nav-caps {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: clamp(0.59375rem, 0.5589rem + 0.1429vw, 0.6875rem);
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+/* 13 · prices, right-aligned */
+@utility type-price {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
