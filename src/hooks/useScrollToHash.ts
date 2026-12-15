@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useLenis } from './useLenis.ts'
 
@@ -39,6 +40,8 @@ export function useScrollToHash() {
   useEffect(() => {
     const routeChanged = lastPath.current !== pathname
     lastPath.current = pathname
+    // A new page: ScrollTrigger must not restore the old page's scroll position on its next refresh.
+    if (routeChanged) ScrollTrigger.clearScrollMemory('manual')
 
     const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
     if (target) scrollTo(target, { immediate: routeChanged })

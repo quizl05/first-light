@@ -1,10 +1,19 @@
-import { useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { gsap } from 'gsap'
+import { Observer } from 'gsap/Observer'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
 import { ArrowIcon } from '../components/ArrowIcon.tsx'
 import { Container } from '../components/Container.tsx'
 import { IconButton } from '../components/IconButton.tsx'
 import { PillButton } from '../components/PillButton.tsx'
 import { slides, type Slide } from '../content/slides.ts'
+import { useLenis } from '../hooks/useLenis.ts'
+import { useMediaQuery } from '../hooks/useMediaQuery.ts'
+import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts'
 import { cx } from '../lib/cx.ts'
+
+gsap.registerPlugin(useGSAP, ScrollTrigger, Observer)
 
 const toneClass = {
   ink: 'surface-ink',
@@ -14,37 +23,240 @@ const toneClass = {
 } as const
 
 const pad = (n: number) => String(n).padStart(2, '0')
+const clamp = gsap.utils.clamp
 
+/** Space between slides at rest: 4px on mobile, 44px from lg (as in the 1440 and 390 frames). */
+const GAP_MOBILE = 4
+const GAP_DESKTOP = 44
+/** Side slides sit at 85%; the circle photo trails the card by 12% of a slide; the text rises 20px as its slide arrives. */
+const SIDE_SCALE = 0.85
+const PHOTO_LAG = 0.12
+const TITLE_RISE = 20
+/** Swipe: tween to the target slide, and how far a fling's velocity reaches (s). */
+const SETTLE = { duration: 0.5, ease: 'power2.out' }
+const FLING = 0.18
 /**
- * Where a slide sits relative to the active one. Static for now (stage 11 animates it):
- * the active slide is centred (desktop) or at the left gutter (mobile); its neighbours are
- * scaled to 85% in full colour, darkened by an ink layer (see SlideCard) and peek in from the
- * edges; the rest are hidden.
+ * Pin snap: a short power2.out glide. The bias leans toward the scroll direction, so about a
+ * fifth of a slide of scrolling carries on to the next one and less springs back.
  */
-const positionClass = (offset: number) => {
-  if (offset === 0) return 'z-10'
-  if (offset === 1)
-    return 'z-0 translate-x-[calc(100%+0.25rem)] scale-[0.85] lg:translate-x-[calc(100%+2.75rem)]'
-  if (offset === -1)
-    return 'z-0 translate-x-[calc(-100%-0.25rem)] scale-[0.85] lg:translate-x-[calc(-100%-2.75rem)]'
-  return cx('invisible opacity-0', offset > 0 ? 'translate-x-[200%]' : '-translate-x-[200%]')
-}
+const SNAP_DURATION = 0.45
+const SNAP_BIAS = 0.3
+const snapEase = gsap.parseEase('power2.out')
+
+type Mode = 'pin' | 'swipe' | 'static'
+
+/** Height of the sticky navbar; the pinned slider sits right under it. */
+const navbarHeight = () => document.querySelector<HTMLElement>('[data-navbar]')?.offsetHeight ?? 0
 
 /**
- * Home slider, static markup: one large slide, darkened neighbours, a brass "next" button on the
- * active slide's right edge, and below it category tabs, a counter and a "previous" button.
- * Arrows and tabs change the index directly; prev/next wrap around.
+ * Home slider. One continuous position, p (0 → slides − 1), places every slide: its offset from
+ * the centre, its scale (side slides 85%), the ink layer on side slides, a small parallax on the
+ * circle photo and a short rise of the title. What drives p depends on the device:
+ *
+ * - pin (lg, fine pointer, motion allowed): the section pins under the navbar and vertical
+ *   scroll scrubs p, snapping to each slide; tabs, arrows and ←/→ scroll Lenis to that slide.
+ * - swipe (touch or below lg): horizontal drag with a velocity fling, settling on a slide.
+ * - static (reduced motion): arrows and tabs set p at once.
+ *
+ * prev/next wrap around in every mode.
  */
 export function Slider() {
-  const [active, setActive] = useState(0)
   const count = slides.length
-  const go = (i: number) => setActive((i + count) % count)
+  const [active, setActive] = useState(0)
+  const activeRef = useRef(0)
+  const p = useRef({ value: 0 })
+  const sectionRef = useRef<HTMLElement>(null)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const pinRef = useRef<ScrollTrigger | null>(null)
+  const { scrollTo, getLenis } = useLenis()
+
+  const reduced = usePrefersReducedMotion()
+  const desktopFine = useMediaQuery('(min-width: 64rem) and (pointer: fine)')
+  const mode: Mode = reduced ? 'static' : desktopFine ? 'pin' : 'swipe'
+
+  const updateActive = useCallback((i: number) => {
+    if (i === activeRef.current) return
+    activeRef.current = i
+    setActive(i)
+  }, [])
+
+  /** Places every slide for position `pos`. Called on every scrub, drag and resize. */
+  const render = useCallback(
+    (pos: number) => {
+      const track = trackRef.current
+      if (!track) return
+      p.current.value = pos
+      const cards = track.querySelectorAll<HTMLElement>('[data-slide]')
+      const width = cards[0]?.offsetWidth ?? 0
+      const gap = window.matchMedia('(min-width: 64rem)').matches ? GAP_DESKTOP : GAP_MOBILE
+      cards.forEach((card, i) => {
+        const o = i - pos
+        const near = Math.min(Math.abs(o), 1)
+        const opacity = clamp(0, 1, 2 - Math.abs(o))
+        gsap.set(card, {
+          x: o * (width + gap),
+          scale: 1 - (1 - SIDE_SCALE) * near,
+          zIndex: 10 - Math.round(Math.abs(o) * 2),
+          autoAlpha: opacity,
+        })
+        gsap.set(card.querySelector('[data-overlay]'), { opacity: near })
+        gsap.set(card.querySelector('[data-photo]'), { x: -o * width * PHOTO_LAG })
+        gsap.set(card.querySelector('[data-title]'), { y: near * TITLE_RISE })
+      })
+      const bar = sectionRef.current?.querySelector('[data-progress]')
+      if (bar) gsap.set(bar, { scaleX: (clamp(0, count - 1, pos) + 1) / count })
+    },
+    [count],
+  )
+
+  // First paint and every resize: re-place at the current position.
+  useLayoutEffect(() => {
+    render(p.current.value)
+    const ro = new ResizeObserver(() => render(p.current.value))
+    if (trackRef.current) ro.observe(trackRef.current)
+    return () => ro.disconnect()
+  }, [render])
+
+  // ---- pin: vertical scroll scrubs p ----
+  useGSAP(
+    () => {
+      if (mode !== 'pin' || !sectionRef.current) return
+      const steps = count - 1
+      const proxy = p.current
+      const tween = gsap.fromTo(
+        proxy,
+        { value: 0 },
+        {
+          value: steps,
+          ease: 'none',
+          onUpdate: () => {
+            render(proxy.value)
+            updateActive(Math.round(proxy.value))
+          },
+        },
+      )
+      const st = ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: () => `top ${navbarHeight()}px`,
+        end: () => `+=${steps * window.innerHeight}`,
+        pin: true,
+        scrub: 0.6,
+        animation: tween,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+      })
+      pinRef.current = st
+
+      /*
+       * Snap to a slide (every 1 / steps of the pin) once scrolling stops inside the pin, gliding
+       * with Lenis so the two never fight. ScrollTrigger's own `snap` is not used: it also pulls
+       * the page into the pin when scrolling stops above it (after a route change, for one).
+       */
+      const onScrollEnd = () => {
+        const lenis = getLenis()
+        const y = window.scrollY
+        if (!lenis || y <= st.start || y >= st.end) return
+        const progress = (y - st.start) / (st.end - st.start)
+        const index = clamp(0, steps, Math.round(progress * steps + st.direction * SNAP_BIAS))
+        const target = st.start + ((st.end - st.start) * index) / steps
+        if (Math.abs(target - y) < 2) return
+        lenis.scrollTo(target, { duration: SNAP_DURATION, easing: snapEase })
+      }
+      ScrollTrigger.addEventListener('scrollEnd', onScrollEnd)
+
+      // Web fonts change the hero's height, and with it where the pin starts.
+      document.fonts?.ready.then(() => ScrollTrigger.refresh())
+      return () => {
+        ScrollTrigger.removeEventListener('scrollEnd', onScrollEnd)
+        pinRef.current = null
+      }
+    },
+    { scope: sectionRef, dependencies: [mode, count, render, updateActive, getLenis], revertOnUpdate: true },
+  )
+
+  // ---- swipe: horizontal drag / fling ----
+  const dragged = useRef(false)
+  useGSAP(
+    () => {
+      if (mode !== 'swipe' || !trackRef.current) return
+      const track = trackRef.current
+      let from = 0
+      const step = () => (track.querySelector<HTMLElement>('[data-slide]')?.offsetWidth ?? 1) + GAP_MOBILE
+      const settle = (target: number) => {
+        gsap.to(p.current, { value: target, ...SETTLE, overwrite: true, onUpdate: () => render(p.current.value) })
+        updateActive(target)
+      }
+      const obs = Observer.create({
+        target: track,
+        type: 'touch,pointer',
+        dragMinimum: 6,
+        lockAxis: true,
+        onPress: () => {
+          gsap.killTweensOf(p.current)
+          from = p.current.value
+          dragged.current = false
+        },
+        onDrag: (self) => {
+          if (self.axis !== 'x') return
+          dragged.current = true
+          let pos = from - (self.x! - self.startX!) / step()
+          // Rubber band past the first and last slide.
+          if (pos < 0) pos *= 0.3
+          if (pos > count - 1) pos = count - 1 + (pos - (count - 1)) * 0.3
+          render(pos)
+        },
+        onRelease: (self) => {
+          if (!dragged.current) return
+          const flung = p.current.value - (self.velocityX * FLING) / step()
+          const base = Math.round(from)
+          settle(clamp(Math.max(0, base - 1), Math.min(count - 1, base + 1), Math.round(flung)))
+        },
+      })
+      return () => obs.kill()
+    },
+    { scope: trackRef, dependencies: [mode, count, render, updateActive], revertOnUpdate: true },
+  )
+
+  // Static mode (and the moment a mode changes): sit exactly on the active slide.
+  useLayoutEffect(() => {
+    if (mode === 'pin') return
+    gsap.killTweensOf(p.current)
+    render(activeRef.current)
+  }, [mode, render])
+
+  /** Go to slide i (wrapping). Pin: scroll to its place in the pin. Swipe: glide. Static: jump. */
+  const go = (i: number) => {
+    const target = (i + count) % count
+    if (mode === 'pin' && pinRef.current) {
+      const st = pinRef.current
+      scrollTo(st.start + ((st.end - st.start) * target) / (count - 1))
+      return
+    }
+    if (mode === 'swipe') {
+      gsap.to(p.current, { value: target, ...SETTLE, overwrite: true, onUpdate: () => render(p.current.value) })
+    } else {
+      render(target)
+    }
+    updateActive(target)
+  }
+
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    go(activeRef.current + (e.key === 'ArrowRight' ? 1 : -1))
+  }
 
   return (
     <section
+      ref={sectionRef}
       aria-roledescription="carousel"
       aria-labelledby="slider-title"
-      className="surface-paper relative isolate flex min-h-[62svh] flex-col overflow-x-clip pt-2 pb-6 lg:pt-5"
+      onKeyDown={onKeyDown}
+      className={cx(
+        'surface-paper relative isolate flex min-h-[62svh] flex-col overflow-x-clip pt-2 pb-6 lg:pt-5',
+        // Pinned, it fills the screen under the navbar so nothing else shows around it.
+        mode === 'pin' && 'h-[calc(100svh-4.5rem-1px)] min-h-[34rem]',
+      )}
     >
       <h2 id="slider-title" className="sr-only">
         This morning at First Light
@@ -58,16 +270,29 @@ export function Slider() {
 
       {/* Track. --slide-x / --slide-w place the active slide; the next button sits on its right edge. */}
       <div
+        ref={trackRef}
         id="slider-track"
-        aria-live="polite"
+        aria-live={mode === 'pin' ? 'off' : 'polite'}
+        tabIndex={0}
+        aria-label="Slides, use the left and right arrow keys"
+        onClickCapture={(e) => {
+          // A drag that ends on a link is not a click.
+          if (dragged.current) {
+            e.preventDefault()
+            e.stopPropagation()
+            dragged.current = false
+          }
+        }}
         className={cx(
-          'relative h-[25rem] lg:h-[27rem]',
+          'relative h-[25rem] rounded-card lg:h-[27rem]',
+          mode === 'swipe' && 'touch-pan-y cursor-grab select-none active:cursor-grabbing',
+          mode === 'pin' && 'my-auto',
           '[--slide-w:calc(100%-2*var(--gutter)-3rem)] [--slide-x:var(--gutter)]',
           'lg:[--slide-w:min(57%,51.25rem)] lg:[--slide-x:calc(50%-min(28.5%,25.625rem))]',
         )}
       >
         {slides.map((slide, i) => (
-          <SlideCard key={slide.id} slide={slide} index={i} count={count} offset={i - active} />
+          <SlideCard key={slide.id} slide={slide} index={i} count={count} isActive={i === active} />
         ))}
 
         <button
@@ -85,7 +310,7 @@ export function Slider() {
       </div>
 
       {/* Controls */}
-      <Container className="mt-auto flex items-center justify-between gap-6 pt-8 lg:pt-10">
+      <Container className={cx('flex items-center justify-between gap-6 pt-8 lg:pt-10', mode !== 'pin' && 'mt-auto')}>
         <ul className="hidden flex-wrap gap-2 lg:flex" aria-label="Slides">
           {slides.map((slide, i) => (
             <li key={slide.id}>
@@ -95,7 +320,7 @@ export function Slider() {
                 aria-controls={`slide-${slide.id}`}
                 aria-current={i === active ? 'true' : undefined}
                 className={cx(
-                  'type-nav-caps h-11 rounded-pill border px-6 transition-[background-color] duration-340 ease-ui',
+                  'type-nav-caps h-11 rounded-pill border px-6 transition-[background-color,color,border-color] duration-340 ease-ui',
                   i === active ? 'border-fg bg-fg text-surface' : 'border-line hover:bg-fg/6',
                 )}
               >
@@ -111,10 +336,7 @@ export function Slider() {
             <span className="opacity-55"> / {pad(count)}</span>
           </p>
           <span aria-hidden="true" className="relative h-px flex-1 bg-line lg:w-36 lg:flex-none">
-            <span
-              className="absolute top-[-0.5px] left-0 h-0.5 bg-fg"
-              style={{ width: `${((active + 1) / count) * 100}%` }}
-            />
+            <span data-progress className="absolute inset-x-0 top-[-0.5px] h-0.5 origin-left bg-fg" />
           </span>
           <span aria-hidden="true" className="type-nav-caps lg:hidden">
             Swipe
@@ -128,15 +350,16 @@ export function Slider() {
   )
 }
 
-type SlideCardProps = { slide: Slide; index: number; count: number; offset: number }
+type SlideCardProps = { slide: Slide; index: number; count: number; isActive: boolean }
 
-function SlideCard({ slide, index, count, offset }: SlideCardProps) {
-  const isActive = offset === 0
+/** One slide. Position, scale, ink layer, photo parallax and title rise are set by the Slider. */
+function SlideCard({ slide, index, count, isActive }: SlideCardProps) {
   const from = slide.items.length ? Math.min(...slide.items.map((it) => it.price)) : null
 
   return (
     <article
       id={`slide-${slide.id}`}
+      data-slide
       role="group"
       aria-roledescription="slide"
       aria-label={`${index + 1} of ${count}`}
@@ -145,11 +368,12 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
       className={cx(
         toneClass[slide.tone],
         'absolute top-0 left-(--slide-x) h-full w-(--slide-w) origin-center overflow-hidden rounded-card lg:rounded-slide',
-        positionClass(offset),
       )}
     >
       {/* Photo in a circle mask, with a brass hairline ring around it */}
-      <div className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[clamp(18.75rem,7.06rem+18.27vw,23.5rem)] lg:-translate-1/2"
+      <div
+        data-photo
+        className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[clamp(18.75rem,7.06rem+18.27vw,23.5rem)] lg:-translate-1/2"
       >
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
         <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
@@ -160,13 +384,14 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
             height={1024}
             loading={index === 0 ? 'eager' : 'lazy'}
             decoding="async"
+            draggable={false}
             className={cx('size-full', slide.image.fit === 'cover' ? 'object-cover' : 'object-contain p-[8%]')}
           />
         </span>
       </div>
 
       {/* Text */}
-      <div className="relative flex h-full flex-col gap-3 p-6 pt-[15.25rem] lg:w-[max(50%,20rem)] lg:gap-0 lg:p-[3.25rem] lg:pb-10">
+      <div data-title className="relative flex h-full flex-col gap-3 p-6 pt-[15.25rem] lg:w-[max(50%,20rem)] lg:gap-0 lg:p-[3.25rem] lg:pb-10">
         <p className="type-nav-caps flex flex-wrap gap-x-3 gap-y-1 text-label">
           <span>{pad(index + 1)}</span>
           <span>{slide.label}</span>
@@ -205,13 +430,15 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
 
         {slide.link && (
           <div className="lg:mt-auto">
-            <PillButton to={slide.link.to}>{slide.link.label}</PillButton>
+            <PillButton to={slide.link.to} draggable={false}>
+              {slide.link.label}
+            </PillButton>
           </div>
         )}
       </div>
 
       {/* Side slides are darkened with an ink layer rather than faded, so their colours stay clean on paper */}
-      {!isActive && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink/35" />}
+      <span data-overlay aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink/35 opacity-0" />
     </article>
   )
 }
