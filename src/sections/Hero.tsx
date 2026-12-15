@@ -38,21 +38,26 @@ export function Hero() {
           <span className="block italic lg:inline">Light</span>
         </h1>
 
-        {/* Emblem (the radial menu trigger) with the hairline circle behind it */}
-        <div className="relative col-start-2 row-start-1 self-center lg:row-span-2 lg:me-[6vw]">
+        {/*
+          Emblem (the radial menu trigger) with the hairline circle behind it. --emblem is its diameter;
+          from lg it runs 120 → 180px over 1024 → 1440, and ms reserves the open ring's overhang
+          (radius 128/180 of the emblem plus half a 42px token, minus the emblem's own half);
+          my reserves the same overhang plus 16px above and below, so the ring clears the navbar.
+        */}
+        <div className="relative col-start-2 row-start-1 self-center [--emblem:clamp(5.625rem,3.5357rem+8.5714vw,11.25rem)] lg:row-span-2 lg:ms-[calc(var(--emblem)*0.2111+1.3125rem)] lg:my-[calc(var(--emblem)*0.2111+2.3125rem)] lg:me-[6vw] lg:[--emblem:clamp(7.5rem,-1.731rem+14.423vw,11.25rem)]">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute top-[79%] left-[77%] -z-10 size-[16.25rem] -translate-1/2 rounded-full border border-brass/45 lg:top-[36%] lg:left-[6%] lg:size-[29.5rem]"
           />
-          <EmblemMenu size="clamp(5.625rem, 3.5357rem + 8.5714vw, 11.25rem)" />
+          <EmblemMenu size="var(--emblem)" />
         </div>
 
-        <div className="col-span-2 flex flex-col gap-6 md:flex-row md:items-center md:gap-14 lg:col-span-1">
+        <div className="col-span-2 flex flex-col gap-6 md:flex-row md:items-center md:gap-14 lg:col-span-1 lg:gap-8 xl:gap-14">
           <p className="type-body max-w-[23rem]">{tagline}</p>
 
           <address className="flex flex-col gap-2.5 not-italic">
-            <span className="type-nav-caps">{address}</span>
-            <span className="type-nav-caps flex flex-wrap gap-x-5 gap-y-2.5">
+            <span className="type-nav-caps whitespace-nowrap">{address}</span>
+            <span className="type-nav-caps flex flex-wrap gap-x-5 gap-y-2.5 whitespace-nowrap lg:flex-nowrap">
               {hours.map((h) => (
                 <span key={h.days}>
                   {h.days} {h.time}

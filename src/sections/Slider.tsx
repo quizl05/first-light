@@ -149,7 +149,7 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
       )}
     >
       {/* Photo in a circle mask, with a brass hairline ring around it */}
-      <div className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[23.5rem] lg:-translate-1/2"
+      <div className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[clamp(18.75rem,7.06rem+18.27vw,23.5rem)] lg:-translate-1/2"
       >
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
         <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
@@ -166,7 +166,7 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
       </div>
 
       {/* Text */}
-      <div className="relative flex h-full flex-col gap-3 p-6 pt-[15.25rem] lg:w-[50%] lg:gap-0 lg:p-[3.25rem] lg:pb-10">
+      <div className="relative flex h-full flex-col gap-3 p-6 pt-[15.25rem] lg:w-[max(50%,20rem)] lg:gap-0 lg:p-[3.25rem] lg:pb-10">
         <p className="type-nav-caps flex flex-wrap gap-x-3 gap-y-1 text-label">
           <span>{pad(index + 1)}</span>
           <span>{slide.label}</span>

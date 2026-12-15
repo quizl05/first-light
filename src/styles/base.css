@@ -86,10 +86,12 @@
     margin: 0;
   }
 
+  /* Display type never breaks inside a word (owner rule, overrides Hallmark 50): layouts give heads room instead. */
   h1, h2, h3, h4 {
     font-weight: inherit;
     font-synthesis: none;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
+    hyphens: manual;
     min-width: 0;
     text-wrap: balance;
   }
