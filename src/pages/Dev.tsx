@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Container } from '../components/Container.tsx'
+import { Navbar } from '../components/Navbar.tsx'
 import { PillButton } from '../components/PillButton.tsx'
 import { RoundButton } from '../components/RoundButton.tsx'
 import { Section, type SectionTone } from '../components/Section.tsx'
@@ -48,6 +49,13 @@ export default function Dev() {
             ))}
           </ul>
         </Container>
+      </Section>
+
+      <Section tone="paper" padded={false} aria-label="Navbar, dark tone preview" className="flex flex-col gap-3">
+        <Container>
+          <p className="type-small text-muted">Navbar, dark tone (preview, not sticky)</p>
+        </Container>
+        <Navbar tone="dark" sticky={false} />
       </Section>
 
       {surfaces.map((s) => (

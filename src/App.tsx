@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { Navbar } from './components/Navbar.tsx'
 import Home from './pages/Home.tsx'
 import Menu from './pages/Menu.tsx'
 
@@ -8,7 +9,9 @@ const Dev = import.meta.env.DEV ? lazy(() => import('./pages/Dev.tsx')) : null
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <Navbar />
+      <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/menu" element={<Menu />} />
       {Dev && (
@@ -22,5 +25,6 @@ export default function App() {
         />
       )}
     </Routes>
+    </>
   )
 }

@@ -1,13 +1,11 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactNode } from 'react'
 import { Link, type LinkProps } from 'react-router-dom'
 
 type Common = { className?: string; children?: ReactNode }
 
 type AsRouterLink = Common & Omit<LinkProps, 'className' | 'children'> & { href?: never }
-type AsAnchor = Common &
-  Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'className' | 'children'> & { href: string; to?: never }
-type AsButton = Common &
-  Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'className' | 'children'> & { href?: never; to?: never }
+type AsAnchor = Common & Omit<ComponentPropsWithRef<'a'>, 'className' | 'children'> & { href: string; to?: never }
+type AsButton = Common & Omit<ComponentPropsWithRef<'button'>, 'className' | 'children'> & { href?: never; to?: never }
 
 /** `to` renders a router Link, `href` an anchor, neither a button. */
 export type ActionProps = AsRouterLink | AsAnchor | AsButton
