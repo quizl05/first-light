@@ -2,6 +2,7 @@ import avocadoToast from '../assets/images/cutouts/avocado-toast.webp'
 import brownie from '../assets/images/cutouts/brownie.webp'
 import cappuccino from '../assets/images/cutouts/cappuccino.webp'
 import cheesecake from '../assets/images/cutouts/cheesecake.webp'
+import coffeeOfDay from '../assets/images/cutouts/coffee-of-day-pourover.webp'
 import cinnamonRoll from '../assets/images/cutouts/cinnamon-roll.webp'
 import croissant from '../assets/images/cutouts/croissant.webp'
 import doubleEspresso from '../assets/images/cutouts/double-espresso.webp'
@@ -9,6 +10,7 @@ import eggsSoldiers from '../assets/images/cutouts/eggs-soldiers.webp'
 import flatWhite from '../assets/images/cutouts/flat-white.webp'
 import granola from '../assets/images/cutouts/granola.webp'
 import icedFilter from '../assets/images/cutouts/iced-filter.webp'
+import teaGlass from '../assets/images/cutouts/tea-glass.webp'
 import poppySeedRoll from '../assets/images/cutouts/poppy-seed-roll.webp'
 import espressoDark from '../assets/images/photos/hero-espresso-dark.webp'
 import type { SectionTone } from '../components/Section.tsx'
@@ -36,6 +38,8 @@ export type MenuSection = {
   /** Italic line of the heading. */
   titleItalic: string
   intro?: string
+  /** Photo in the stadium beside the heading (Tea & other). */
+  aside?: MenuImage
   /** Large photo beside the list (Coffee, Bakes), with an optional small one overlapping it. */
   feature?: MenuImage & { cutout?: boolean; accent?: MenuImage }
   items: MenuItem[]
@@ -71,6 +75,12 @@ export const menu: MenuSection[] = [
     },
     items: [
       {
+        name: 'Coffee of the day',
+        description: 'One single origin, poured over by hand. Ask what is on this morning. 250 ml.',
+        price: 14,
+        image: { src: coffeeOfDay, alt: 'Filter coffee in a glass server' },
+      },
+      {
         name: 'Espresso',
         description: 'A double shot, short and thick, with a glass of water. 40 ml.',
         price: 9,
@@ -81,12 +91,6 @@ export const menu: MenuSection[] = [
         description: 'Double shot, whole milk from a farm near Myślenice. 180 ml.',
         price: 15,
         image: { src: flatWhite, alt: 'Flat white with a latte-art leaf, on a saucer' },
-      },
-      {
-        name: 'Cappuccino',
-        description: 'The house blend under a deep layer of foam, in a wide cup. 200 ml.',
-        price: 14,
-        image: { src: cappuccino, alt: 'Cappuccino in a wide cream cup, a fern drawn in the foam' },
       },
       {
         name: 'Iced filter',
@@ -178,6 +182,7 @@ export const menu: MenuSection[] = [
     tone: 'red',
     title: 'Tea &',
     titleItalic: 'other',
+    aside: { src: teaGlass, alt: 'Black tea with a slice of lemon, in a glass set in an engraved metal holder' },
     items: [
       { name: 'Black tea, lemon, in a glass', description: 'Loose leaf, in a metal holder.', price: 8 },
       { name: 'Fresh mint', description: 'A handful of leaves and hot water.', price: 10 },
@@ -187,3 +192,13 @@ export const menu: MenuSection[] = [
     ],
   },
 ]
+
+/**
+ * One item from the menu by section and name, so other pages (the home slider) show the same
+ * names and prices. Throws at load if the item is renamed or removed, rather than drifting.
+ */
+export function menuItem(section: MenuSection['id'], name: string): MenuItem {
+  const item = menu.find((s) => s.id === section)?.items.find((i) => i.name === name)
+  if (!item) throw new Error(`menuItem: no "${name}" in "${section}"`)
+  return item
+}

@@ -1,12 +1,12 @@
 import { Container } from '../../components/Container.tsx'
 import { Section } from '../../components/Section.tsx'
 import { anchorProps, type BlockProps } from './helpers.ts'
-import { Price, SectionLabel } from './parts.tsx'
+import { MaskedCutout, Price, SectionLabel } from './parts.tsx'
 
 /**
- * Tea & other: red rounded block. Desktop: a stadium-shaped photo slot, the heading beside it,
+ * Tea & other: red rounded block. Desktop: a stadium-shaped photo, the heading beside it,
  * a hairline list of drinks on the right. Mobile: heading with the slot beside it, list below.
- * There is no tea photo yet, so the slot is a tinted shape only (decorative).
+ * The photo is the tea-glass cut-out on a lighter tint of the red.
  */
 export function TeaBlock({ section, number }: BlockProps) {
   return (
@@ -17,10 +17,15 @@ export function TeaBlock({ section, number }: BlockProps) {
       />
 
       <Container className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-8 lg:grid-cols-[16rem_minmax(0,1fr)_minmax(0,36rem)] lg:gap-x-10">
-        <span
-          aria-hidden="true"
-          className="col-start-2 row-start-1 h-[8.75rem] w-[6.5rem] rounded-pill bg-paper-light/15 lg:col-start-1 lg:h-[21.25rem] lg:w-[16rem]"
-        />
+        {section.aside ? (
+          <MaskedCutout
+            image={section.aside}
+            className="col-start-2 row-start-1 h-[8.75rem] w-[6.5rem] rounded-pill bg-paper-light/15 lg:col-start-1 lg:h-[21.25rem] lg:w-[16rem]"
+            imgClassName="scale-[1.55]"
+          />
+        ) : (
+          <span />
+        )}
 
         <div className="col-start-1 row-start-1 min-w-0 lg:col-start-2">
           <SectionLabel number={number} meta={section.meta} />

@@ -185,10 +185,7 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
             <ul className="mt-auto hidden max-w-[23rem] pt-4 lg:block">
               {slide.items.map((it) => (
                 <li key={it.name} className="flex items-baseline justify-between gap-4 border-t border-line py-2">
-                  <span className="text-[0.9375rem] font-normal">
-                    {it.name}
-                    {it.detail && `, ${it.detail}`}
-                  </span>
+                  <span className="text-[0.9375rem] font-normal">{it.name}</span>
                   <span className="text-[0.9375rem] font-medium tabular-nums">{it.price} zł</span>
                 </li>
               ))}
