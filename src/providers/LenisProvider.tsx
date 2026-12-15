@@ -34,7 +34,8 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reduced) return
 
-    const lenis = new Lenis({ autoRaf: false })
+    // Calm, cinematic feel: a softer follow (lerp 0.08, default 0.1) and 80% wheel distance.
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.08, wheelMultiplier: 0.8 })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
 

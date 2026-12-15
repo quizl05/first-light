@@ -35,13 +35,35 @@ const TITLE_RISE = 20
 /** Swipe: tween to the target slide, and how far a fling's velocity reaches (s). */
 const SETTLE = { duration: 0.5, ease: 'power2.out' }
 const FLING = 0.18
+/** Pin: scroll distance per slide (× viewport height) and the scrub's catch-up time (s). */
+const PIN_PER_SLIDE = 1.6
+const PIN_SCRUB = 1.2
 /**
- * Pin snap: a short power2.out glide. The bias leans toward the scroll direction, so about a
- * fifth of a slide of scrolling carries on to the next one and less springs back.
+ * Pin snap, once scrolling has rested for SNAP_IDLE ms: under SNAP_BACK of a slide past one, it
+ * settles back; further, it goes on to the next slide in the scroll direction.
  */
-const SNAP_DURATION = 0.45
-const SNAP_BIAS = 0.3
-const snapEase = gsap.parseEase('power2.out')
+const SNAP_IDLE = 150
+const SNAP_BACK = 0.15
+const SNAP_DURATION = 0.9
+const snapEase = gsap.parseEase('power3.inOut')
+/**
+ * Pin motion between two slides: positions follow power2.inOut, and scale and ink run ahead of
+ * position (done by 85% of the move), so the outgoing card shrinks and darkens a little before the
+ * incoming one reaches the centre.
+ */
+const travelEase = gsap.parseEase('power2.inOut')
+const LOOK_AHEAD = 0.85
+/** Lead-in, before the pin: hero content at 0.4× scroll speed, side slides start 25% further out. */
+const HERO_PARALLAX = 0.4
+const LEAD_SPREAD = 1.25
+const LEAD_TRACK = { scale: 0.9, y: 60 }
+const LEAD_GROUND = 0.8
+
+/** Whole slides plus an eased fraction: the slide index stays exact, the move between is not linear. */
+const easeBetween = (pos: number, ease: (t: number) => number, span = 1) => {
+  const base = Math.floor(pos)
+  return base + ease(Math.min(1, (pos - base) / span))
+}
 
 type Mode = 'pin' | 'swipe' | 'static'
 
@@ -80,6 +102,10 @@ export function Slider() {
     setActive(i)
   }, [])
 
+  // Pin mode only: eased travel between slides, and the lead-in's spread of the side slides.
+  const eased = useRef(false)
+  const spread = useRef({ value: 1 })
+
   /** Places every slide for position `pos`. Called on every scrub, drag and resize. */
   const render = useCallback(
     (pos: number) => {
@@ -89,12 +115,14 @@ export function Slider() {
       const cards = track.querySelectorAll<HTMLElement>('[data-slide]')
       const width = cards[0]?.offsetWidth ?? 0
       const gap = window.matchMedia('(min-width: 64rem)').matches ? GAP_DESKTOP : GAP_MOBILE
+      const at = eased.current ? easeBetween(pos, travelEase) : pos
+      const look = eased.current ? easeBetween(pos, travelEase, LOOK_AHEAD) : pos
       cards.forEach((card, i) => {
-        const o = i - pos
-        const near = Math.min(Math.abs(o), 1)
+        const o = i - at
+        const near = Math.min(Math.abs(i - look), 1)
         const opacity = clamp(0, 1, 2 - Math.abs(o))
         gsap.set(card, {
-          x: o * (width + gap),
+          x: o * (width + gap) * spread.current.value,
           scale: 1 - (1 - SIDE_SCALE) * near,
           zIndex: 10 - Math.round(Math.abs(o) * 2),
           autoAlpha: opacity,
@@ -120,9 +148,49 @@ export function Slider() {
   // ---- pin: vertical scroll scrubs p ----
   useGSAP(
     () => {
-      if (mode !== 'pin' || !sectionRef.current) return
+      if (mode !== 'pin' || !sectionRef.current || !trackRef.current) return
+      const section = sectionRef.current
       const steps = count - 1
       const proxy = p.current
+      eased.current = true
+
+      /*
+       * Lead-in, scrubbed, no pin yet: from the top of the page (or from when the slider's top
+       * enters the viewport, if later) until it reaches the navbar. The hero content drifts up at
+       * 0.4× scroll speed and fades out, the track scales 0.9 → 1 and rises 60px, the side slides
+       * close in from further out, and the ground arc flattens a little. The pin then simply
+       * carries on.
+       */
+      const hero = document.querySelector<HTMLElement>('[data-hero-content]')
+      const leadDistance = () => {
+        const top = section.getBoundingClientRect().top + window.scrollY
+        return top - navbarHeight() - Math.max(0, top - window.innerHeight)
+      }
+      const lead = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: section,
+          start: 'clamp(top bottom)',
+          end: () => `top ${navbarHeight()}px`,
+          scrub: PIN_SCRUB,
+          invalidateOnRefresh: true,
+        },
+      })
+      if (hero) {
+        lead
+          .fromTo(hero, { y: 0 }, { y: () => leadDistance() * (1 - HERO_PARALLAX), duration: 1 }, 0)
+          .fromTo(hero, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.7 }, 0)
+      }
+      lead
+        .fromTo(trackRef.current, { scale: LEAD_TRACK.scale, y: LEAD_TRACK.y }, { scale: 1, y: 0, duration: 1, ease: 'power1.out' }, 0)
+        .fromTo(
+          spread.current,
+          { value: LEAD_SPREAD },
+          { value: 1, duration: 1, ease: 'power1.out', onUpdate: () => render(proxy.value) },
+          0,
+        )
+        .fromTo('[data-ground]', { scaleY: 1 }, { scaleY: LEAD_GROUND, duration: 1 }, 0)
+
       const tween = gsap.fromTo(
         proxy,
         { value: 0 },
@@ -138,9 +206,9 @@ export function Slider() {
       const st = ScrollTrigger.create({
         trigger: sectionRef.current,
         start: () => `top ${navbarHeight()}px`,
-        end: () => `+=${steps * window.innerHeight}`,
+        end: () => `+=${steps * PIN_PER_SLIDE * window.innerHeight}`,
         pin: true,
-        scrub: 0.6,
+        scrub: PIN_SCRUB,
         animation: tween,
         anticipatePin: 1,
         invalidateOnRefresh: true,
@@ -148,26 +216,44 @@ export function Slider() {
       pinRef.current = st
 
       /*
-       * Snap to a slide (every 1 / steps of the pin) once scrolling stops inside the pin, gliding
-       * with Lenis so the two never fight. ScrollTrigger's own `snap` is not used: it also pulls
-       * the page into the pin when scrolling stops above it (after a route change, for one).
+       * Snap, gliding with Lenis so the two never fight, and only inside the pin (never during the
+       * lead-in). ScrollTrigger's own `snap` is not used: it also pulls the page into the pin when
+       * scrolling stops above it. "Stopped" = no scroll event for SNAP_IDLE ms; our own glide
+       * ends exactly on a slide, so it never re-triggers.
        */
-      const onScrollEnd = () => {
+      let idle: number | undefined
+      let direction = 1
+      let lastY = window.scrollY
+      const snap = () => {
         const lenis = getLenis()
+        if (!lenis) return
         const y = window.scrollY
-        if (!lenis || y <= st.start || y >= st.end) return
-        const progress = (y - st.start) / (st.end - st.start)
-        const index = clamp(0, steps, Math.round(progress * steps + st.direction * SNAP_BIAS))
-        const target = st.start + ((st.end - st.start) * index) / steps
-        if (Math.abs(target - y) < 2) return
-        lenis.scrollTo(target, { duration: SNAP_DURATION, easing: snapEase })
+        if (y <= st.start + 1 || y >= st.end - 1) return
+        const pos = ((y - st.start) / (st.end - st.start)) * steps
+        const from = direction > 0 ? Math.floor(pos) : Math.ceil(pos)
+        const past = Math.abs(pos - from)
+        if (past < 0.002) return
+        const index = clamp(0, steps, past < SNAP_BACK ? from : from + direction)
+        lenis.scrollTo(st.start + ((st.end - st.start) * index) / steps, { duration: SNAP_DURATION, easing: snapEase })
       }
-      ScrollTrigger.addEventListener('scrollEnd', onScrollEnd)
+      // Native scroll events: Lenis moves the real window scroll, and this needs no Lenis instance
+      // yet (the provider creates it after the page's own effects have run).
+      const onScroll = () => {
+        const y = window.scrollY
+        if (y !== lastY) direction = y > lastY ? 1 : -1
+        lastY = y
+        window.clearTimeout(idle)
+        idle = window.setTimeout(snap, SNAP_IDLE)
+      }
+      window.addEventListener('scroll', onScroll, { passive: true })
 
       // Web fonts change the hero's height, and with it where the pin starts.
       document.fonts?.ready.then(() => ScrollTrigger.refresh())
       return () => {
-        ScrollTrigger.removeEventListener('scrollEnd', onScrollEnd)
+        window.clearTimeout(idle)
+        window.removeEventListener('scroll', onScroll)
+        eased.current = false
+        spread.current.value = 1
         pinRef.current = null
       }
     },
@@ -264,7 +350,7 @@ export function Slider() {
 
       {/* Ground: a paper-deep ellipse 150% of the width, then flat to the bottom; clipped to the section so it never reaches the footer */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[16.5rem] bottom-0 -z-10 overflow-hidden">
-        <span className="absolute top-0 left-1/2 aspect-[18/5] w-[150%] -translate-x-1/2 rounded-[50%] bg-paper-deep" />
+        <span data-ground className="absolute top-0 left-[-25%] aspect-[18/5] w-[150%] rounded-[50%] bg-paper-deep" />
         <span className="absolute inset-x-0 top-[20.8vw] bottom-0 bg-paper-deep" />
       </div>
 
@@ -286,7 +372,8 @@ export function Slider() {
         className={cx(
           'relative h-[25rem] rounded-card lg:h-[27rem]',
           mode === 'swipe' && 'touch-pan-y cursor-grab select-none active:cursor-grabbing',
-          mode === 'pin' && 'my-auto',
+          // Pinned, the card grows with the viewport height (up to 68svh) and centres between navbar and tabs.
+          mode === 'pin' && 'my-auto lg:h-[clamp(27rem,68svh,42rem)]',
           '[--slide-w:calc(100%-2*var(--gutter)-3rem)] [--slide-x:var(--gutter)]',
           'lg:[--slide-w:min(57%,51.25rem)] lg:[--slide-x:calc(50%-min(28.5%,25.625rem))]',
         )}
@@ -370,24 +457,24 @@ function SlideCard({ slide, index, count, isActive }: SlideCardProps) {
         'absolute top-0 left-(--slide-x) h-full w-(--slide-w) origin-center overflow-hidden rounded-card lg:rounded-slide',
       )}
     >
-      {/* Photo in a circle mask, with a brass hairline ring around it */}
-      <div
-        data-photo
-        className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[clamp(18.75rem,7.06rem+18.27vw,23.5rem)] lg:-translate-1/2"
-      >
-        <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
-        <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
-          <img
-            src={slide.image.src}
-            alt={slide.image.alt}
-            width={1024}
-            height={1024}
-            loading={index === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-            draggable={false}
-            className={cx('size-full', slide.image.fit === 'cover' ? 'object-cover' : 'object-contain p-[8%]')}
-          />
-        </span>
+      {/* Photo in a circle mask, with a brass hairline ring around it. The outer box is placed with
+          CSS translate; GSAP moves only the inner data-photo layer (parallax), never the two together. */}
+      <div className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[clamp(18.75rem,7.06rem+18.27vw,23.5rem)] lg:-translate-1/2">
+        <div data-photo className="absolute inset-0">
+          <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
+          <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
+            <img
+              src={slide.image.src}
+              alt={slide.image.alt}
+              width={1024}
+              height={1024}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              draggable={false}
+              className={cx('size-full', slide.image.fit === 'cover' ? 'object-cover' : 'object-contain p-[8%]')}
+            />
+          </span>
+        </div>
       </div>
 
       {/* Text */}
