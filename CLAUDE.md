@@ -55,7 +55,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 4. Hero header (static) + emblem SVG (static)
 - [x] 5. Slider markup (static, no swipe)
 - [x] 6. Menu page markup (static)
-- [ ] 7. Footer
+- [x] 7. Footer
 - [ ] 8. Lenis smooth scroll + GSAP ScrollTrigger sync
 - [ ] 9. Emblem radial menu open/close (GSAP)
 - [ ] 10. Dock magnification in the radial menu

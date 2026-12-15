@@ -3,7 +3,7 @@ import { Slider } from '../sections/Slider.tsx'
 
 export default function Home() {
   return (
-    <main>
+    <main className="pb-10 lg:pb-14">
       <Hero />
       <Slider />
     </main>

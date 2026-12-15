@@ -49,7 +49,7 @@ export function Hero() {
         <div className="col-span-2 flex flex-col gap-6 md:flex-row md:items-center md:gap-14 lg:col-span-1">
           <p className="type-body max-w-[23rem]">{tagline}</p>
 
-          <address id="hours" className="flex flex-col gap-2.5 not-italic">
+          <address className="flex flex-col gap-2.5 not-italic">
             <span className="type-nav-caps">{address}</span>
             <span className="type-nav-caps flex flex-wrap gap-x-5 gap-y-2.5">
               {hours.map((h) => (
@@ -62,7 +62,7 @@ export function Hero() {
 
           {/* Not in the 390 frame: the button shows from md up */}
           <div className="hidden md:block">
-            <RoundButton href="/#about">Our story</RoundButton>
+            <RoundButton href="#about">Our story</RoundButton>
           </div>
         </div>
       </Container>

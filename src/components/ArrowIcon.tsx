@@ -1,7 +1,7 @@
 import { cx } from '../lib/cx.ts'
 
 type ArrowIconProps = {
-  direction?: 'right' | 'left'
+  direction?: 'right' | 'left' | 'up'
   className?: string
 }
 
@@ -19,7 +19,7 @@ export function ArrowIcon({ direction = 'right', className }: ArrowIconProps) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
-      className={cx(direction === 'left' && '-scale-x-100', className)}
+      className={cx(direction === 'left' && '-scale-x-100', direction === 'up' && '-rotate-90', className)}
     >
       <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" />
     </svg>

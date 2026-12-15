@@ -65,9 +65,9 @@ export function Navbar({ tone = 'light', sticky = true }: NavbarProps) {
                   {l.label}
                 </NavLink>
               ) : (
-                <Link to={l.to} className={linkClass}>
+                <a href={l.to} className={linkClass}>
                   {l.label}
-                </Link>
+                </a>
               )}
             </li>
           ))}
@@ -118,9 +118,15 @@ export function Navbar({ tone = 'light', sticky = true }: NavbarProps) {
           <ul className="flex flex-col">
             {navLinks.map((l) => (
               <li key={l.label} className="border-b border-line last:border-b-0">
-                <Link to={l.to} onClick={() => setOpen(false)} className="type-nav-caps block py-4">
-                  {l.label}
-                </Link>
+                {l.to === '/menu' ? (
+                  <Link to={l.to} onClick={() => setOpen(false)} className="type-nav-caps block py-4">
+                    {l.label}
+                  </Link>
+                ) : (
+                  <a href={l.to} onClick={() => setOpen(false)} className="type-nav-caps block py-4">
+                    {l.label}
+                  </a>
+                )}
               </li>
             ))}
           </ul>

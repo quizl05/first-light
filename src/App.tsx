@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { Footer } from './components/Footer.tsx'
 import { Navbar } from './components/Navbar.tsx'
+import { useScrollToHash } from './hooks/useScrollToHash.ts'
 import Home from './pages/Home.tsx'
 import Menu from './pages/Menu.tsx'
 
@@ -8,6 +10,8 @@ import Menu from './pages/Menu.tsx'
 const Dev = import.meta.env.DEV ? lazy(() => import('./pages/Dev.tsx')) : null
 
 export default function App() {
+  useScrollToHash()
+
   return (
     <>
       <Navbar />
@@ -25,6 +29,7 @@ export default function App() {
         />
       )}
     </Routes>
+      <Footer />
     </>
   )
 }
