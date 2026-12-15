@@ -58,7 +58,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 7. Footer
 - [x] 8. Lenis smooth scroll + GSAP ScrollTrigger sync
 - [x] 9. Emblem radial menu open/close (GSAP)
-- [ ] 10. Dock magnification in the radial menu
+- [x] 10. Dock magnification in the radial menu
 - [ ] 11. Slider swipe/drag + arrows + keyboard
 - [ ] 12. SVG curve page transition Home ↔ Menu
 - [ ] 13. Cursor-driven tilt + layered parallax cards

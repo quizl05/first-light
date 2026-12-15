@@ -153,15 +153,6 @@ export function EmblemMenu({ size }: EmblemMenuProps) {
         }}
         className="relative"
       >
-        {/* Hover area: the whole ring while open, so moving from emblem to a token never leaves it. */}
-        <span
-          aria-hidden="true"
-          className={cx(
-            'absolute top-1/2 left-1/2 -translate-1/2 rounded-full',
-            open ? 'pointer-events-auto' : 'pointer-events-none',
-          )}
-          style={{ width: `calc(${size} * ${INLINE_RADIUS * 2} + ${INLINE_TOKEN * 2 + 32}px)`, aspectRatio: '1' }}
-        />
         <RadialRing
           open={open}
           size={size}
@@ -171,6 +162,7 @@ export function EmblemMenu({ size }: EmblemMenuProps) {
           listId={listId}
           listRef={listRef}
           onItemClick={() => hide()}
+          dock
         >
           {trigger}
         </RadialRing>

@@ -42,9 +42,10 @@ export function Hero() {
           Emblem (the radial menu trigger) with the hairline circle behind it. --emblem is its diameter;
           from lg it runs 120 → 180px over 1024 → 1440, and ms reserves the open ring's overhang
           (radius 128/180 of the emblem plus half a 42px token, minus the emblem's own half);
-          my reserves the same overhang plus 16px above and below, so the ring clears the navbar.
+          mb reserves the same overhang plus 16px, mt adds 25px more for a fully docked top token
+          (1.6×, pushed out along its ray), so the ring clears the navbar.
         */}
-        <div className="relative col-start-2 row-start-1 self-center [--emblem:clamp(5.625rem,3.5357rem+8.5714vw,11.25rem)] lg:row-span-2 lg:ms-[calc(var(--emblem)*0.2111+1.3125rem)] lg:my-[calc(var(--emblem)*0.2111+2.3125rem)] lg:me-[6vw] lg:[--emblem:clamp(7.5rem,-1.731rem+14.423vw,11.25rem)]">
+        <div className="relative col-start-2 row-start-1 self-center [--emblem:clamp(5.625rem,3.5357rem+8.5714vw,11.25rem)] lg:row-span-2 lg:ms-[calc(var(--emblem)*0.2111+1.3125rem)] lg:mt-[calc(var(--emblem)*0.2111+3.9rem)] lg:mb-[calc(var(--emblem)*0.2111+2.3125rem)] lg:me-[6vw] lg:[--emblem:clamp(7.5rem,-1.731rem+14.423vw,11.25rem)]">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute top-[79%] left-[77%] -z-10 size-[16.25rem] -translate-1/2 rounded-full border border-brass/45 lg:top-[36%] lg:left-[6%] lg:size-[29.5rem]"
