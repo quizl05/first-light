@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { MenuImage } from '../../content/menu.ts'
+import { useTilt } from '../../hooks/useTilt.ts'
 import { pad } from './helpers.ts'
 import { cx } from '../../lib/cx.ts'
 
@@ -41,20 +42,29 @@ export function ItemText({
   )
 }
 
-/** A cut-out inside a mask (circle, arch or stadium); the mask carries the shape and tint. */
+/** Light tilt on menu photos: ±4°, no layers. */
+const PHOTO_TILT = 4
+
+/**
+ * A cut-out inside a mask (circle, arch or stadium); the mask carries the shape and tint.
+ * On a fine pointer the mask leans ±4° toward the cursor (useTilt); `tilt={false}` keeps it still.
+ */
 export function MaskedCutout({
   image,
   className,
   imgClassName,
   children,
+  tilt = true,
 }: {
   image: MenuImage
   className?: string
   imgClassName?: string
   children?: ReactNode
+  tilt?: boolean
 }) {
+  const ref = useTilt<HTMLSpanElement>({ max: PHOTO_TILT, enabled: tilt })
   return (
-    <span className={cx('relative block overflow-hidden', className)}>
+    <span ref={ref} className={cx('relative block overflow-hidden', className)}>
       <img
         src={image.src}
         alt={image.alt}

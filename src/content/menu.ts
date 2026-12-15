@@ -12,7 +12,9 @@ import granola from '../assets/images/cutouts/granola.webp'
 import icedFilter from '../assets/images/cutouts/iced-filter.webp'
 import teaGlass from '../assets/images/cutouts/tea-glass.webp'
 import poppySeedRoll from '../assets/images/cutouts/poppy-seed-roll.webp'
-import espressoDark from '../assets/images/photos/hero-espresso-dark.webp'
+import tiltBackdrop from '../assets/images/photos/tilt-bg.webp'
+import tiltParticles from '../assets/images/photos/tilt-particles.webp'
+import tiltSubject from '../assets/images/cutouts/tilt-subject.webp'
 import type { SectionTone } from '../components/Section.tsx'
 
 export type MenuImage = { src: string; alt: string }
@@ -42,7 +44,20 @@ export type MenuSection = {
   aside?: MenuImage
   /** Large photo beside the list (Coffee, Bakes), with an optional small one overlapping it. */
   feature?: MenuImage & { cutout?: boolean; accent?: MenuImage }
+  /** Layered tilt card in place of the feature photo (Coffee; design/Menu card — tilt state + layers). */
+  showcase?: Showcase
   items: MenuItem[]
+}
+
+export type Showcase = {
+  /** Name of the item in this section's list it features: number, name and price come from there. */
+  item: string
+  volume: string
+  note: string
+  /** Back to front: blurred backdrop in the circle, the cut-out, falling grounds (screen-blended). */
+  backdrop: string
+  subject: MenuImage
+  particles: string
 }
 
 /** Menu intro copy (design/Desktop 1440 — Menu). */
@@ -69,9 +84,13 @@ export const menu: MenuSection[] = [
     title: 'Coffee',
     titleItalic: 'poured slowly',
     intro: 'Beans roasted twice a week in Nowa Huta. One single origin on filter, one house blend for milk.',
-    feature: {
-      src: espressoDark,
-      alt: 'Espresso in a dark cup seen from above, ringed by ground coffee and beans',
+    showcase: {
+      item: 'Flat white',
+      volume: '180 ml',
+      note: 'Double shot, whole milk from a farm near Myślenice.',
+      backdrop: tiltBackdrop,
+      subject: { src: tiltSubject, alt: 'Flat white with a latte-art leaf in a cream cup on a saucer' },
+      particles: tiltParticles,
     },
     items: [
       {

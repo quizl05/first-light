@@ -1,15 +1,17 @@
 import { Container } from '../../components/Container.tsx'
 import { Section } from '../../components/Section.tsx'
 import { anchorProps, type BlockProps } from './helpers.ts'
-import { Price, SectionLabel } from './parts.tsx'
+import { MaskedCutout, Price, SectionLabel } from './parts.tsx'
+import { ShowcaseCard } from './ShowcaseCard.tsx'
 
 /**
- * Coffee: ink rounded block. Desktop: heading, intro and the large circle photo on the left,
- * a 2 × 2 grid of items in small circles on the right, a faint curved ground behind.
- * Mobile: heading, the large circle, then one row per item (thumb, name and note, price).
+ * Coffee: ink rounded block. Desktop: heading, intro and the layered tilt card (the featured
+ * item) on the left, a 2 × 2 grid of items in small circles on the right, a faint curved ground
+ * behind. Mobile: heading, the card, then one row per item (thumb, name and note, price).
  */
 export function CoffeeBlock({ section, number }: BlockProps) {
-  const { feature } = section
+  const { showcase } = section
+  const featured = showcase ? section.items.findIndex((it) => it.name === showcase.item) : -1
   return (
     <Section tone={section.tone} rounded {...anchorProps(section)}>
       {/* Curved ground and a hairline arc, decoration only */}
@@ -31,21 +33,13 @@ export function CoffeeBlock({ section, number }: BlockProps) {
           </h2>
           {section.intro && <p className="type-small mt-6 hidden max-w-[20rem] text-muted lg:block">{section.intro}</p>}
 
-          {feature && (
-            <div className="relative mx-auto mt-10 aspect-square w-[min(100%,17.5rem)] lg:mx-0 lg:-ms-[1.5rem] lg:w-[26.5rem]">
-              <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
-              <span className="absolute inset-[5%] overflow-hidden rounded-full">
-                <img
-                  src={feature.src}
-                  alt={feature.alt}
-                  width={1024}
-                  height={1024}
-                  loading="lazy"
-                  decoding="async"
-                  className="size-full object-cover"
-                />
-              </span>
-            </div>
+          {showcase && featured >= 0 && (
+            <ShowcaseCard
+              showcase={showcase}
+              item={section.items[featured]}
+              number={featured + 1}
+              className="mx-auto mt-10 w-[min(100%,20rem)] lg:mx-0 lg:w-[26.5rem]"
+            />
           )}
         </div>
 
@@ -56,17 +50,11 @@ export function CoffeeBlock({ section, number }: BlockProps) {
               className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-t border-line py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-x-0 lg:border-t-0 lg:py-0"
             >
               {item.image && (
-                <span className="row-span-2 size-18 overflow-hidden rounded-full bg-paper/8 lg:col-span-2 lg:row-span-1 lg:mb-5 lg:size-[9.5rem]">
-                  <img
-                    src={item.image.src}
-                    alt={item.image.alt}
-                    width={1024}
-                    height={1024}
-                    loading="lazy"
-                    decoding="async"
-                    className="size-full scale-[1.3] object-contain"
-                  />
-                </span>
+                <MaskedCutout
+                  image={item.image}
+                  className="row-span-2 size-18 rounded-full bg-paper/8 lg:col-span-2 lg:row-span-1 lg:mb-5 lg:size-[9.5rem]"
+                  imgClassName="scale-[1.3]"
+                />
               )}
               <h3 className="type-item self-end lg:border-t lg:border-line lg:pt-3">{item.name}</h3>
               <Price

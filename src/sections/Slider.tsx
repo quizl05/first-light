@@ -9,6 +9,7 @@ import { IconButton } from '../components/IconButton.tsx'
 import { PillButton } from '../components/PillButton.tsx'
 import { slides, type Slide } from '../content/slides.ts'
 import { useLenis } from '../hooks/useLenis.ts'
+import { useTilt } from '../hooks/useTilt.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts'
 import { cx } from '../lib/cx.ts'
@@ -420,6 +421,8 @@ type SlideCardProps = { slide: Slide; index: number; count: number; isActive: bo
 
 /** One slide. Position, scale, ink layer, photo parallax and title rise are set by the Slider. */
 function SlideCard({ slide, index, count, isActive }: SlideCardProps) {
+  // Light tilt on the active slide's photo, on its own wrapper inside data-photo (the Slider's parallax layer).
+  const tiltRef = useTilt<HTMLDivElement>({ max: 4, enabled: isActive })
   const from = slide.items.length ? Math.min(...slide.items.map((it) => it.price)) : null
 
   return (
@@ -440,19 +443,22 @@ function SlideCard({ slide, index, count, isActive }: SlideCardProps) {
           CSS translate; GSAP moves only the inner data-photo layer (parallax), never the two together. */}
       <div className="absolute top-4 left-1/2 size-[13.75rem] -translate-x-1/2 lg:top-1/2 lg:left-[77%] lg:size-[clamp(18.75rem,7.06rem+18.27vw,23.5rem)] lg:-translate-1/2">
         <div data-photo className="absolute inset-0">
-          <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
-          <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
-            <img
-              src={slide.image.src}
-              alt={slide.image.alt}
-              width={1024}
-              height={1024}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              draggable={false}
-              className={cx('size-full', slide.image.fit === 'cover' ? 'object-cover' : 'object-contain p-[8%]')}
-            />
-          </span>
+          {/* Tilt wrapper: its own transform, so it never fights the parallax on data-photo. */}
+          <div ref={tiltRef} className="absolute inset-0 rounded-full">
+            <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
+            <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
+              <img
+                src={slide.image.src}
+                alt={slide.image.alt}
+                width={1024}
+                height={1024}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                draggable={false}
+                className={cx('size-full', slide.image.fit === 'cover' ? 'object-cover' : 'object-contain p-[8%]')}
+              />
+            </span>
+          </div>
         </div>
       </div>
 

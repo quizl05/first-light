@@ -61,7 +61,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 10. Dock magnification in the radial menu
 - [x] 11. Slider swipe/drag + arrows + keyboard
 - [x] 12. SVG curve page transition Home ↔ Menu
-- [ ] 13. Cursor-driven tilt + layered parallax cards
+- [x] 13. Cursor-driven tilt + layered parallax cards
 - [ ] 14. Scroll reveal animations (headlines, photos)
 - [ ] 15. Mobile pass (tap radial menu, layouts at 390px)
 - [ ] 16. Reduced motion + accessibility pass
