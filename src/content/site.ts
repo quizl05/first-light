@@ -11,3 +11,11 @@ export const instagramUrl = 'https://www.instagram.com/'
 
 /** Where the location button goes: the address and hours block on the home page (stage 4). */
 export const locationHref = '/#hours'
+
+/** Hero copy, from design/Desktop 1440 — Home. */
+export const tagline = 'A coffee bar in Kazimierz that unlocks its door at seven, usually before the sun does.'
+export const address = 'ul. Kafelkowa 7, Kraków'
+export const hours = [
+  { days: 'Mon–Fri', time: '07–16' },
+  { days: 'Sat–Sun', time: '08–15' },
+] as const

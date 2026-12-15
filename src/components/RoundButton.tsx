@@ -13,7 +13,7 @@ export function RoundButton({ size = 'md', className, children, ...rest }: Round
     <Action
       {...(rest as ActionProps)}
       className={cx(
-        'group/round inline-grid shrink-0 place-content-center justify-items-center gap-2 rounded-full bg-brass px-2 text-center text-ink select-none',
+        'group/round inline-grid shrink-0 place-content-center justify-items-center gap-2 rounded-full bg-brass px-1 text-center text-ink select-none',
         size === 'md' ? 'size-22' : 'size-[clamp(5.5rem,4.5714rem+3.8095vw,8rem)]',
         'transition-transform duration-500 ease-ui',
         'motion-safe:hover:scale-[1.04] motion-safe:active:scale-[0.97]',
@@ -21,7 +21,7 @@ export function RoundButton({ size = 'md', className, children, ...rest }: Round
         className,
       )}
     >
-      <span className="type-nav-caps tracking-[0.16em]">{children}</span>
+      <span className="type-nav-caps tracking-[0.12em] whitespace-nowrap">{children}</span>
       <ArrowIcon className="transition-transform duration-500 ease-ui motion-safe:group-hover/round:translate-x-0.5" />
     </Action>
   )

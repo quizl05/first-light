@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { instagramUrl, locationHref, navLinks } from '../content/site.ts'
 import { cx } from '../lib/cx.ts'
 import { Container } from './Container.tsx'
+import { Emblem } from './Emblem.tsx'
 import { IconButton } from './IconButton.tsx'
 import { CloseIcon, InstagramIcon, LinesIcon, LocationIcon } from './icons.tsx'
 import { PillButton } from './PillButton.tsx'
@@ -72,15 +73,9 @@ export function Navbar({ tone = 'light', sticky = true }: NavbarProps) {
           ))}
         </ul>
 
-        {/* Emblem placeholder: the real SVG arrives in stage 4 */}
-        <Link
-          to="/"
-          aria-label="First Light, home"
-          className="grid size-11 shrink-0 place-items-center rounded-full border border-brass lg:justify-self-center"
-        >
-          <span aria-hidden="true" className="grid size-7 place-items-center rounded-full border-2 border-fg">
-            <span className="size-4 rounded-full bg-fg" />
-          </span>
+        {/* Emblem mark, links home */}
+        <Link to="/" aria-label="First Light, home" className="shrink-0 rounded-full lg:justify-self-center">
+          <Emblem variant="mark" size={44} tone={tone} />
         </Link>
 
         {/* Actions */}
