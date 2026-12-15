@@ -50,8 +50,8 @@ export function Slider() {
         This morning at First Light
       </h2>
 
-      {/* Ground: a paper-deep ellipse 150% of the width, then flat to the bottom */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[16.5rem] bottom-0 -z-10">
+      {/* Ground: a paper-deep ellipse 150% of the width, then flat to the bottom; clipped to the section so it never reaches the footer */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[16.5rem] bottom-0 -z-10 overflow-hidden">
         <span className="absolute top-0 left-1/2 aspect-[18/5] w-[150%] -translate-x-1/2 rounded-[50%] bg-paper-deep" />
         <span className="absolute inset-x-0 top-[20.8vw] bottom-0 bg-paper-deep" />
       </div>
