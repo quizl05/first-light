@@ -57,7 +57,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 6. Menu page markup (static)
 - [x] 7. Footer
 - [x] 8. Lenis smooth scroll + GSAP ScrollTrigger sync
-- [ ] 9. Emblem radial menu open/close (GSAP)
+- [x] 9. Emblem radial menu open/close (GSAP)
 - [ ] 10. Dock magnification in the radial menu
 - [ ] 11. Slider swipe/drag + arrows + keyboard
 - [ ] 12. SVG curve page transition Home ↔ Menu

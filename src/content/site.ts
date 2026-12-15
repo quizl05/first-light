@@ -18,6 +18,20 @@ export const locationHref = '#hours'
 /** The footer location button opens a map. The shop is fictional, so it shows Kazimierz. */
 export const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Kazimierz%2C%20Krak%C3%B3w'
 
+/**
+ * The emblem's radial menu, clockwise from the top (design/Emblem — idle hover radial open dock,
+ * Mobile 390 — Radial menu on tap). Angles in degrees, 0 = 3 o'clock, -90 = 12 o'clock.
+ */
+export const radialItems = [
+  { id: 'menu', label: 'Menu', to: '/menu', icon: 'menu', angle: -90 },
+  { id: 'about', label: 'About', href: '#about', icon: 'info', angle: -18 },
+  { id: 'hours', label: 'Hours', href: '#hours', icon: 'clock', angle: 54 },
+  { id: 'contact', label: 'Contact', href: '#contact', icon: 'location', angle: 126 },
+  { id: 'instagram', label: 'Instagram', href: instagramUrl, external: true, icon: 'instagram', angle: 198 },
+] as const
+
+export type RadialItem = (typeof radialItems)[number]
+
 /** Hero copy, from design/Desktop 1440 — Home. */
 export const tagline = 'A coffee bar in Kazimierz that unlocks its door at seven, usually before the sun does.'
 export const address = 'ul. Kafelkowa 7, Kraków'

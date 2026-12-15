@@ -40,6 +40,34 @@ export function LinesIcon({ className }: IconProps) {
   )
 }
 
+/** Menu card: three lines, the last one shorter. */
+export function MenuIcon({ className }: IconProps) {
+  return (
+    <svg {...base} aria-hidden="true" className={className}>
+      <path d="M4 6.5h12M4 10h12M4 13.5h8" />
+    </svg>
+  )
+}
+
+export function InfoIcon({ className }: IconProps) {
+  return (
+    <svg {...base} aria-hidden="true" className={className}>
+      <circle cx="10" cy="10" r="6.75" />
+      <path d="M10 9v4.5" />
+      <circle cx="10" cy="6.6" r="0.6" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function ClockIcon({ className }: IconProps) {
+  return (
+    <svg {...base} aria-hidden="true" className={className}>
+      <circle cx="10" cy="10" r="6.75" />
+      <path d="M10 6.25V10l2.5 1.75" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ className }: IconProps) {
   return (
     <svg {...base} aria-hidden="true" className={className}>
