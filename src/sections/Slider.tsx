@@ -35,35 +35,42 @@ const TITLE_RISE = 20
 /** Swipe: tween to the target slide, and how far a fling's velocity reaches (s). */
 const SETTLE = { duration: 0.5, ease: 'power2.out' }
 const FLING = 0.18
-/** Pin: scroll distance per slide (× viewport height) and the scrub's catch-up time (s). */
+/**
+ * Pin, with dwell instead of snapping. Each slide owns PIN_PER_SLIDE viewports of scroll (one
+ * "segment"): for the first HOLD of it the card stays still at the centre, fully active; the rest
+ * moves on to the next slide. The last slide has only its hold, then the pin releases. So the pin
+ * is (slides − 1 + HOLD) segments long, and entering it never moves anything at once.
+ */
 const PIN_PER_SLIDE = 1.6
+const HOLD = 0.35
 const PIN_SCRUB = 1.2
 /**
- * Pin snap, once scrolling has rested for SNAP_IDLE ms: under SNAP_BACK of a slide past one, it
- * settles back; further, it goes on to the next slide in the scroll direction.
- */
-const SNAP_IDLE = 150
-const SNAP_BACK = 0.15
-const SNAP_DURATION = 0.9
-const snapEase = gsap.parseEase('power3.inOut')
-/**
- * Pin motion between two slides: positions follow power2.inOut, and scale and ink run ahead of
- * position (done by 85% of the move), so the outgoing card shrinks and darkens a little before the
- * incoming one reaches the centre.
+ * The move between two slides follows power2.inOut; scale and ink run ahead of position (done by
+ * 85% of the move), so the outgoing card shrinks and darkens a little before the incoming one
+ * reaches the centre.
  */
 const travelEase = gsap.parseEase('power2.inOut')
 const LOOK_AHEAD = 0.85
+/** Tabs, arrows and keys glide to the middle of a slide's hold. */
+const JUMP = { duration: 1.2, easing: gsap.parseEase('power2.inOut') }
+
+/**
+ * Pinned scroll, in segments (0 → last + HOLD), to slide positions: `at` places the cards, `look`
+ * (slightly ahead) sets their scale and ink. Whole numbers during each hold.
+ */
+const dwell = (u: number, last: number) => {
+  if (u >= last) return { at: last, look: last }
+  const k = Math.floor(Math.max(0, u))
+  const t = Math.max(0, u) - k
+  if (t <= HOLD) return { at: k, look: k }
+  const move = (t - HOLD) / (1 - HOLD)
+  return { at: k + travelEase(move), look: k + travelEase(Math.min(1, move / LOOK_AHEAD)) }
+}
 /** Lead-in, before the pin: hero content at 0.4× scroll speed, side slides start 25% further out. */
 const HERO_PARALLAX = 0.4
 const LEAD_SPREAD = 1.25
 const LEAD_TRACK = { scale: 0.9, y: 60 }
 const LEAD_GROUND = 0.8
-
-/** Whole slides plus an eased fraction: the slide index stays exact, the move between is not linear. */
-const easeBetween = (pos: number, ease: (t: number) => number, span = 1) => {
-  const base = Math.floor(pos)
-  return base + ease(Math.min(1, (pos - base) / span))
-}
 
 type Mode = 'pin' | 'swipe' | 'static'
 
@@ -76,7 +83,8 @@ const navbarHeight = () => document.querySelector<HTMLElement>('[data-navbar]')?
  * circle photo and a short rise of the title. What drives p depends on the device:
  *
  * - pin (lg, fine pointer, motion allowed): the section pins under the navbar and vertical
- *   scroll scrubs p, snapping to each slide; tabs, arrows and ←/→ scroll Lenis to that slide.
+ *   scroll scrubs p, resting on each slide for a while (no snapping); tabs, arrows and ←/→
+ *   glide Lenis to that slide.
  * - swipe (touch or below lg): horizontal drag with a velocity fling, settling on a slide.
  * - static (reduced motion): arrows and tabs set p at once.
  *
@@ -102,23 +110,23 @@ export function Slider() {
     setActive(i)
   }, [])
 
-  // Pin mode only: eased travel between slides, and the lead-in's spread of the side slides.
-  const eased = useRef(false)
+  // Pin mode only: the lead-in's spread of the side slides (1 = at rest).
   const spread = useRef({ value: 1 })
 
-  /** Places every slide for position `pos`. Called on every scrub, drag and resize. */
+  /**
+   * Places every slide for position `pos`; `look` (default `pos`) sets scale and ink, which the
+   * pin runs slightly ahead. Called on every scrub, drag and resize.
+   */
   const render = useCallback(
-    (pos: number) => {
+    (pos: number, look = pos) => {
       const track = trackRef.current
       if (!track) return
       p.current.value = pos
       const cards = track.querySelectorAll<HTMLElement>('[data-slide]')
       const width = cards[0]?.offsetWidth ?? 0
       const gap = window.matchMedia('(min-width: 64rem)').matches ? GAP_DESKTOP : GAP_MOBILE
-      const at = eased.current ? easeBetween(pos, travelEase) : pos
-      const look = eased.current ? easeBetween(pos, travelEase, LOOK_AHEAD) : pos
       cards.forEach((card, i) => {
-        const o = i - at
+        const o = i - pos
         const near = Math.min(Math.abs(i - look), 1)
         const opacity = clamp(0, 1, 2 - Math.abs(o))
         gsap.set(card, {
@@ -151,8 +159,6 @@ export function Slider() {
       if (mode !== 'pin' || !sectionRef.current || !trackRef.current) return
       const section = sectionRef.current
       const steps = count - 1
-      const proxy = p.current
-      eased.current = true
 
       /*
        * Lead-in, scrubbed, no pin yet: from the top of the page (or from when the slider's top
@@ -186,27 +192,30 @@ export function Slider() {
         .fromTo(
           spread.current,
           { value: LEAD_SPREAD },
-          { value: 1, duration: 1, ease: 'power1.out', onUpdate: () => render(proxy.value) },
+          { value: 1, duration: 1, ease: 'power1.out', onUpdate: () => render(p.current.value) },
           0,
         )
         .fromTo('[data-ground]', { scaleY: 1 }, { scaleY: LEAD_GROUND, duration: 1 }, 0)
 
+      // The scrub runs linearly through the segments; dwell() turns that into holds and moves.
+      const segments = { value: 0 }
       const tween = gsap.fromTo(
-        proxy,
+        segments,
         { value: 0 },
         {
-          value: steps,
+          value: steps + HOLD,
           ease: 'none',
           onUpdate: () => {
-            render(proxy.value)
-            updateActive(Math.round(proxy.value))
+            const { at, look } = dwell(segments.value, steps)
+            render(at, look)
+            updateActive(Math.round(at))
           },
         },
       )
       const st = ScrollTrigger.create({
         trigger: sectionRef.current,
         start: () => `top ${navbarHeight()}px`,
-        end: () => `+=${steps * PIN_PER_SLIDE * window.innerHeight}`,
+        end: () => `+=${(steps + HOLD) * PIN_PER_SLIDE * window.innerHeight}`,
         pin: true,
         scrub: PIN_SCRUB,
         animation: tween,
@@ -214,50 +223,16 @@ export function Slider() {
         invalidateOnRefresh: true,
       })
       pinRef.current = st
-
-      /*
-       * Snap, gliding with Lenis so the two never fight, and only inside the pin (never during the
-       * lead-in). ScrollTrigger's own `snap` is not used: it also pulls the page into the pin when
-       * scrolling stops above it. "Stopped" = no scroll event for SNAP_IDLE ms; our own glide
-       * ends exactly on a slide, so it never re-triggers.
-       */
-      let idle: number | undefined
-      let direction = 1
-      let lastY = window.scrollY
-      const snap = () => {
-        const lenis = getLenis()
-        if (!lenis) return
-        const y = window.scrollY
-        if (y <= st.start + 1 || y >= st.end - 1) return
-        const pos = ((y - st.start) / (st.end - st.start)) * steps
-        const from = direction > 0 ? Math.floor(pos) : Math.ceil(pos)
-        const past = Math.abs(pos - from)
-        if (past < 0.002) return
-        const index = clamp(0, steps, past < SNAP_BACK ? from : from + direction)
-        lenis.scrollTo(st.start + ((st.end - st.start) * index) / steps, { duration: SNAP_DURATION, easing: snapEase })
-      }
-      // Native scroll events: Lenis moves the real window scroll, and this needs no Lenis instance
-      // yet (the provider creates it after the page's own effects have run).
-      const onScroll = () => {
-        const y = window.scrollY
-        if (y !== lastY) direction = y > lastY ? 1 : -1
-        lastY = y
-        window.clearTimeout(idle)
-        idle = window.setTimeout(snap, SNAP_IDLE)
-      }
-      window.addEventListener('scroll', onScroll, { passive: true })
+      // No snapping: the holds give every slide a place to rest, and scroll is never corrected.
 
       // Web fonts change the hero's height, and with it where the pin starts.
       document.fonts?.ready.then(() => ScrollTrigger.refresh())
       return () => {
-        window.clearTimeout(idle)
-        window.removeEventListener('scroll', onScroll)
-        eased.current = false
         spread.current.value = 1
         pinRef.current = null
       }
     },
-    { scope: sectionRef, dependencies: [mode, count, render, updateActive, getLenis], revertOnUpdate: true },
+    { scope: sectionRef, dependencies: [mode, count, render, updateActive], revertOnUpdate: true },
   )
 
   // ---- swipe: horizontal drag / fling ----
@@ -314,8 +289,12 @@ export function Slider() {
   const go = (i: number) => {
     const target = (i + count) % count
     if (mode === 'pin' && pinRef.current) {
+      // The middle of the target slide's hold, so it arrives and rests, never mid-move.
       const st = pinRef.current
-      scrollTo(st.start + ((st.end - st.start) * target) / (count - 1))
+      const y = st.start + ((st.end - st.start) * (target + HOLD / 2)) / (count - 1 + HOLD)
+      const lenis = getLenis()
+      if (lenis) lenis.scrollTo(y, JUMP)
+      else scrollTo(y)
       return
     }
     if (mode === 'swipe') {
