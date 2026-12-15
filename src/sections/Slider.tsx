@@ -18,19 +18,20 @@ const pad = (n: number) => String(n).padStart(2, '0')
 /**
  * Where a slide sits relative to the active one. Static for now (stage 11 animates it):
  * the active slide is centred (desktop) or at the left gutter (mobile); its neighbours are
- * scaled down, faded and peek in from the edges; the rest are hidden.
+ * scaled to 85% in full colour, darkened by an ink layer (see SlideCard) and peek in from the
+ * edges; the rest are hidden.
  */
 const positionClass = (offset: number) => {
   if (offset === 0) return 'z-10'
   if (offset === 1)
-    return 'z-0 opacity-50 translate-x-[calc(100%+0.75rem)] scale-[0.92] lg:translate-x-[calc(100%+2.75rem)] lg:scale-[0.85]'
+    return 'z-0 translate-x-[calc(100%+0.25rem)] scale-[0.85] lg:translate-x-[calc(100%+2.75rem)]'
   if (offset === -1)
-    return 'z-0 opacity-50 translate-x-[calc(-100%-0.75rem)] scale-[0.92] lg:translate-x-[calc(-100%-2.75rem)] lg:scale-[0.85]'
+    return 'z-0 translate-x-[calc(-100%-0.25rem)] scale-[0.85] lg:translate-x-[calc(-100%-2.75rem)]'
   return cx('invisible opacity-0', offset > 0 ? 'translate-x-[200%]' : '-translate-x-[200%]')
 }
 
 /**
- * Home slider, static markup: one large slide, faded neighbours, a brass "next" button on the
+ * Home slider, static markup: one large slide, darkened neighbours, a brass "next" button on the
  * active slide's right edge, and below it category tabs, a counter and a "previous" button.
  * Arrows and tabs change the index directly; prev/next wrap around.
  */
@@ -211,6 +212,9 @@ function SlideCard({ slide, index, count, offset }: SlideCardProps) {
           </div>
         )}
       </div>
+
+      {/* Side slides are darkened with an ink layer rather than faded, so their colours stay clean on paper */}
+      {!isActive && <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-ink/35" />}
     </article>
   )
 }
