@@ -12,7 +12,7 @@ import { address, hours, tagline } from '../content/site.ts'
 export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="surface-paper relative isolate overflow-x-clip">
-      <Container className="grid min-h-[33vh] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-8 pt-4 pb-10 lg:gap-y-10 lg:pt-6 lg:pb-8">
+      <Container className="grid min-h-[30svh] grid-cols-[minmax(0,1fr)_auto] content-center items-center gap-x-4 gap-y-8 pt-4 pb-10 lg:gap-y-4 lg:pt-0 lg:pb-2">
         <h1
           id="hero-title"
           className="type-display-xl col-start-1 row-start-1 min-w-0"

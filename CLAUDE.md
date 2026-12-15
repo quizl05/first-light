@@ -53,7 +53,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 2. Base layout: typography scale, global styles, section/container primitives
 - [x] 3. Navbar (static)
 - [x] 4. Hero header (static) + emblem SVG (static)
-- [ ] 5. Slider markup (static, no swipe)
+- [x] 5. Slider markup (static, no swipe)
 - [ ] 6. Menu page markup (static)
 - [ ] 7. Footer
 - [ ] 8. Lenis smooth scroll + GSAP ScrollTrigger sync
