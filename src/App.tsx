@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { Footer } from './components/Footer.tsx'
 import { Navbar } from './components/Navbar.tsx'
 import { useScrollToHash } from './hooks/useScrollToHash.ts'
@@ -11,10 +11,11 @@ const Dev = import.meta.env.DEV ? lazy(() => import('./pages/Dev.tsx')) : null
 
 export default function App() {
   useScrollToHash()
+  const { pathname } = useLocation()
 
   return (
     <>
-      <Navbar />
+      <Navbar transparentAtTop={pathname === '/'} />
       <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/menu" element={<Menu />} />

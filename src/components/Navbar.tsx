@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { instagramUrl, locationHref, navLinks } from '../content/site.ts'
+import { useScrolledPast } from '../hooks/useScrolledPast.ts'
 import { cx } from '../lib/cx.ts'
 import { Container } from './Container.tsx'
 import { Emblem } from './Emblem.tsx'
@@ -13,7 +14,12 @@ type NavbarProps = {
   tone?: 'light' | 'dark'
   /** Sticks to the top of the viewport. Off only for previews. */
   sticky?: boolean
+  /** Home: no fill at the top, so the hero's hairline circle shows through the bar. */
+  transparentAtTop?: boolean
 }
+
+/** Scroll distance after which the bar takes its fill and hairline. */
+const SCROLLED_AT = 40
 
 /** Tiny caps link; the current page gets a brass underline, hover a currentColor one. */
 const linkClass = cx(
@@ -26,8 +32,11 @@ const linkClass = cx(
  * Site header. Desktop (lg+): links left, emblem centred, icon buttons and the Menu pill right.
  * Below lg: emblem left; a toggle and the Menu pill right; links open in a panel under the bar.
  */
-export function Navbar({ tone = 'light', sticky = true }: NavbarProps) {
+export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false }: NavbarProps) {
   const [open, setOpen] = useState(false)
+  const scrolled = useScrolledPast(SCROLLED_AT)
+  // The open mobile panel always gets the solid bar above it.
+  const bare = transparentAtTop && !scrolled && !open
   const panelId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
 
@@ -45,10 +54,13 @@ export function Navbar({ tone = 'light', sticky = true }: NavbarProps) {
 
   return (
     <header
+      data-navbar={sticky ? '' : undefined}
       className={cx(
         tone === 'dark' ? 'surface-ink' : 'surface-paper',
-        sticky && 'sticky top-0',
-        'relative z-40',
+        sticky ? 'sticky top-0' : 'relative',
+        'z-40 border-b transition-[background-color,border-color] duration-340 ease-ui',
+        bare && 'bg-transparent',
+        sticky && scrolled ? 'border-line' : 'border-transparent',
       )}
     >
       <Container

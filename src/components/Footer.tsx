@@ -18,7 +18,7 @@ const year = new Date().getFullYear()
 
 export function Footer() {
   return (
-    <footer id="contact" aria-labelledby="footer-title" className="scroll-mt-20">
+    <footer id="contact" aria-labelledby="footer-title" className="scroll-mt-2">
       <svg
         aria-hidden="true"
         focusable="false"
@@ -31,7 +31,7 @@ export function Footer() {
 
       <div className="surface-ink -mt-px">
         <Container className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-2 pb-8 lg:pt-4 lg:pb-10">
-          <div id="about" className="col-span-2 min-w-0 scroll-mt-28 lg:col-span-1">
+          <div id="about" className="col-span-2 min-w-0 scroll-mt-10 lg:col-span-1">
             <h2 id="footer-title" className="min-w-0">
               <span className="type-display-l block">{footer.title}</span>
               <span className="type-display-italic mt-3 block text-accent lg:mt-6">{footer.titleItalic}</span>
@@ -47,7 +47,7 @@ export function Footer() {
 
           <div
             id="hours"
-            className="col-start-1 row-start-2 mt-10 flex min-w-0 scroll-mt-28 flex-col gap-3 lg:col-span-2 lg:mt-14 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-6 lg:border-t lg:border-line lg:pt-6"
+            className="col-start-1 row-start-2 mt-10 flex min-w-0 scroll-mt-10 flex-col gap-3 lg:col-span-2 lg:mt-14 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:items-center lg:gap-6 lg:border-t lg:border-line lg:pt-6"
           >
             <address className="type-nav-caps not-italic">{address}</address>
             <p className="type-nav-caps flex flex-wrap gap-x-5 gap-y-3">

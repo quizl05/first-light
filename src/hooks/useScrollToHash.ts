@@ -1,15 +1,48 @@
-import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { useLenis } from './useLenis.ts'
 
 /**
- * Scrolls to the element named by the URL hash once the route has rendered. The browser's own
- * jump happens before React draws the page, so links like /menu#contact would otherwise land
- * at the top. In-page hash clicks still scroll natively; this repeats it harmlessly.
+ * Owns every in-page jump and the scroll reset on route change.
+ *
+ * - Same-page hash links (`<a href="#about">`, the menu pills, "Back to top") are caught with
+ *   one delegated click listener: no native jump, the hash goes into the router history instead.
+ * - Each history entry then scrolls once: to its hash target (eased on the same page, instant
+ *   after a route change or on first load), or to the top.
+ * - `#top` has no element: it clears the hash and eases to the top.
  */
 export function useScrollToHash() {
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key } = useLocation()
+  const navigate = useNavigate()
+  const { scrollTo } = useLenis()
+  const lastPath = useRef<string | null>(null)
+
   useEffect(() => {
-    if (!hash) return
-    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
-  }, [pathname, hash])
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      const link = (e.target as Element | null)?.closest?.('a[href^="#"]')
+      if (!link || link.hasAttribute('target') || link.hasAttribute('download')) return
+
+      const id = decodeURIComponent(link.getAttribute('href')!.slice(1))
+      const toTop = id === '' || id === 'top'
+      if (!toTop && !document.getElementById(id)) return
+
+      e.preventDefault()
+      const next = toTop ? '' : `#${id}`
+      // Same hash again: replace, so repeat clicks don't pile up history entries.
+      navigate({ hash: next }, { replace: next === window.location.hash })
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [navigate])
+
+  useEffect(() => {
+    const routeChanged = lastPath.current !== pathname
+    lastPath.current = pathname
+
+    const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
+    if (target) scrollTo(target, { immediate: routeChanged })
+    else scrollTo(0, { immediate: routeChanged })
+    // `key` changes on every navigation, including a repeat of the same hash.
+  }, [key, pathname, hash, scrollTo])
 }
