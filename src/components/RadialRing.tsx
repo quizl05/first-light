@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { Link } from 'react-router-dom'
+import { TransitionLink } from './TransitionLink.tsx'
 import { radialItems, type RadialItem } from '../content/site.ts'
 import { useMediaQuery } from '../hooks/useMediaQuery.ts'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts'
@@ -324,9 +324,9 @@ function Token({ item, labels, dock, onClick }: TokenProps) {
 
   if ('to' in item) {
     return (
-      <Link to={item.to} onClick={onClick} className={className}>
+      <TransitionLink to={item.to} onClick={onClick} className={className}>
         {content}
-      </Link>
+      </TransitionLink>
     )
   }
   return (

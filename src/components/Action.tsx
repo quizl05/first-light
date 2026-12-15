@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef, ReactNode } from 'react'
-import { Link, type LinkProps } from 'react-router-dom'
+import type { LinkProps } from 'react-router-dom'
+import { TransitionLink } from './TransitionLink.tsx'
 
 type Common = { className?: string; children?: ReactNode }
 
@@ -7,13 +8,13 @@ type AsRouterLink = Common & Omit<LinkProps, 'className' | 'children'> & { href?
 type AsAnchor = Common & Omit<ComponentPropsWithRef<'a'>, 'className' | 'children'> & { href: string; to?: never }
 type AsButton = Common & Omit<ComponentPropsWithRef<'button'>, 'className' | 'children'> & { href?: never; to?: never }
 
-/** `to` renders a router Link, `href` an anchor, neither a button. */
+/** `to` renders a router link (with the page transition), `href` an anchor, neither a button. */
 export type ActionProps = AsRouterLink | AsAnchor | AsButton
 
 /** Renders the right element for an action; buttons, pills and round buttons build on it. */
 export function Action(props: ActionProps) {
   if (props.to !== undefined) {
-    return <Link {...(props as AsRouterLink)} />
+    return <TransitionLink {...(props as AsRouterLink)} />
   }
   if (props.href !== undefined) {
     return <a {...(props as AsAnchor)} />

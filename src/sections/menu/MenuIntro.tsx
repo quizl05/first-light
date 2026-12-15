@@ -1,6 +1,6 @@
-import { Link } from 'react-router-dom'
 import { ArrowIcon } from '../../components/ArrowIcon.tsx'
 import { Container } from '../../components/Container.tsx'
+import { TransitionLink } from '../../components/TransitionLink.tsx'
 import { menu, menuIntro } from '../../content/menu.ts'
 
 /**
@@ -18,13 +18,13 @@ export function MenuIntro() {
 
       <Container className="grid gap-y-6 pt-6 pb-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-end lg:gap-x-12 lg:pt-12 lg:pb-14">
         <div className="min-w-0">
-          <Link
+          <TransitionLink
             to="/"
             className="type-nav-caps mb-6 inline-flex items-center gap-2.5 py-2 lg:hidden"
           >
             <ArrowIcon direction="left" className="size-3" />
             Home
-          </Link>
+          </TransitionLink>
 
           <p className="type-nav-caps hidden lg:mb-8 lg:block">{menuIntro.note}</p>
 

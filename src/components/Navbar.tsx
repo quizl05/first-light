@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
 import { instagramUrl, locationHref, navLinks } from '../content/site.ts'
+import { usePageTransition } from '../hooks/usePageTransition.ts'
 import { useScrolledPast } from '../hooks/useScrolledPast.ts'
 import { cx } from '../lib/cx.ts'
 import { Container } from './Container.tsx'
@@ -8,6 +8,7 @@ import { Emblem } from './Emblem.tsx'
 import { IconButton } from './IconButton.tsx'
 import { CloseIcon, InstagramIcon, LinesIcon, LocationIcon } from './icons.tsx'
 import { PillButton } from './PillButton.tsx'
+import { TransitionLink } from './TransitionLink.tsx'
 
 type NavbarProps = {
   /** light: paper bar, ink text. dark: ink bar, paper text. Later it follows the section underneath. */
@@ -39,6 +40,8 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
   const bare = transparentAtTop && !scrolled && !open
   const panelId = useId()
   const toggleRef = useRef<HTMLButtonElement>(null)
+  // From the shown page, so the underline moves with the swap, not when the URL changes.
+  const { pathname } = usePageTransition().location
 
   // Escape closes the panel and returns focus to the toggle.
   useEffect(() => {
@@ -73,9 +76,9 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
           {navLinks.map((l) => (
             <li key={l.label}>
               {l.to === '/menu' ? (
-                <NavLink to={l.to} className={linkClass}>
+                <TransitionLink to={l.to} aria-current={pathname === l.to ? 'page' : undefined} className={linkClass}>
                   {l.label}
-                </NavLink>
+                </TransitionLink>
               ) : (
                 <a href={l.to} className={linkClass}>
                   {l.label}
@@ -86,9 +89,9 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
         </ul>
 
         {/* Emblem mark, links home */}
-        <Link to="/" aria-label="First Light, home" className="shrink-0 rounded-full lg:justify-self-center">
+        <TransitionLink to="/" aria-label="First Light, home" className="shrink-0 rounded-full lg:justify-self-center">
           <Emblem variant="mark" size={44} tone={tone} />
-        </Link>
+        </TransitionLink>
 
         {/* Actions */}
         <div className="flex items-center gap-2 justify-self-end">
@@ -131,9 +134,14 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
             {navLinks.map((l) => (
               <li key={l.label} className="border-b border-line last:border-b-0">
                 {l.to === '/menu' ? (
-                  <Link to={l.to} onClick={() => setOpen(false)} className="type-nav-caps block py-4">
+                  <TransitionLink
+                    to={l.to}
+                    aria-current={pathname === l.to ? 'page' : undefined}
+                    onClick={() => setOpen(false)}
+                    className="type-nav-caps block py-4"
+                  >
                     {l.label}
-                  </Link>
+                  </TransitionLink>
                 ) : (
                   <a href={l.to} onClick={() => setOpen(false)} className="type-nav-caps block py-4">
                     {l.label}

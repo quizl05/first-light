@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useLenis } from './useLenis.ts'
+import { usePageTransition } from './usePageTransition.ts'
 
 /**
  * Owns every in-page jump and the scroll reset on route change.
@@ -13,7 +14,8 @@ import { useLenis } from './useLenis.ts'
  * - `#top` has no element: it clears the hash and eases to the top.
  */
 export function useScrollToHash() {
-  const { pathname, hash, key } = useLocation()
+  // The shown location: after a route change it updates at full cover, with the new page in place.
+  const { pathname, hash, key } = usePageTransition().location
   const navigate = useNavigate()
   const { scrollTo } = useLenis()
   const lastPath = useRef<string | null>(null)

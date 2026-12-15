@@ -60,7 +60,7 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 9. Emblem radial menu open/close (GSAP)
 - [x] 10. Dock magnification in the radial menu
 - [x] 11. Slider swipe/drag + arrows + keyboard
-- [ ] 12. SVG curve page transition Home ↔ Menu
+- [x] 12. SVG curve page transition Home ↔ Menu
 - [ ] 13. Cursor-driven tilt + layered parallax cards
 - [ ] 14. Scroll reveal animations (headlines, photos)
 - [ ] 15. Mobile pass (tap radial menu, layouts at 390px)

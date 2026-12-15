@@ -1,7 +1,8 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes, useLocation } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { Footer } from './components/Footer.tsx'
 import { Navbar } from './components/Navbar.tsx'
+import { usePageTransition } from './hooks/usePageTransition.ts'
 import { useScrollToHash } from './hooks/useScrollToHash.ts'
 import Home from './pages/Home.tsx'
 import Menu from './pages/Menu.tsx'
@@ -11,12 +12,13 @@ const Dev = import.meta.env.DEV ? lazy(() => import('./pages/Dev.tsx')) : null
 
 export default function App() {
   useScrollToHash()
-  const { pathname } = useLocation()
+  // The shown location trails the URL while the transition cover rises (see PageTransitionProvider).
+  const { location } = usePageTransition()
 
   return (
     <>
-      <Navbar transparentAtTop={pathname === '/'} />
-      <Routes>
+      <Navbar transparentAtTop={location.pathname === '/'} />
+      <Routes location={location}>
       <Route path="/" element={<Home />} />
       <Route path="/menu" element={<Menu />} />
       {Dev && (
