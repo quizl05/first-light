@@ -19,6 +19,14 @@ const INLINE_TOKEN = 42
 /** Mobile sheet: 156px emblem, 128px guide, 52px tokens (design/Mobile 390 — Radial menu on tap). */
 const SHEET_EMBLEM = '9.75rem'
 const SHEET_RADIUS = 128 / 156
+/**
+ * Short screens (landscape phones, small phones): a 100px emblem on a 120px guide. The ring then
+ * fits about 320px of height, and the top token's label still clears the emblem's ring text.
+ * Tokens stay 52px (tap targets).
+ */
+const SHORT_SCREEN = '(max-height: 42rem)'
+const SHORT_EMBLEM = '6.25rem'
+const SHORT_RADIUS = 1.2
 const SHEET_TOKEN = 52
 
 type OpenedBy = 'hover' | 'pointer' | 'keyboard'
@@ -208,10 +216,13 @@ function todaysHours() {
 /**
  * Mobile sheet (design/Mobile 390 — Radial menu on tap): full-screen ink, "Where to?" and
  * today's hours, "Good morning.", the large emblem with the ring, a close button below.
- * Page scroll is held while it is open; Tab stays inside it.
+ * Page scroll is held while it is open; Tab stays inside it. A tap anywhere but a link or button
+ * closes it, as do Escape and the close button. Short screens (landscape) drop the greeting and
+ * the hint and move the close button to the corner, so the ring fits.
  */
 function MenuSheet({ id, open, sheetRef, listId, listRef, onClose }: MenuSheetProps) {
   const { getLenis } = useLenis()
+  const short = useMediaQuery(SHORT_SCREEN)
   const titleId = useId()
 
   useEffect(() => {
@@ -250,6 +261,9 @@ function MenuSheet({ id, open, sheetRef, listId, listRef, onClose }: MenuSheetPr
       aria-labelledby={titleId}
       inert={!open}
       onKeyDown={trapTab}
+      onClick={(e) => {
+        if (!(e.target as Element).closest('a, button')) onClose(false)
+      }}
       className={cx(
         'surface-ink fixed inset-0 z-50 flex flex-col overflow-hidden lg:hidden',
         // Visibility flips at once on open (so focus can land inside) and holds until the fade ends on close.
@@ -268,7 +282,7 @@ function MenuSheet({ id, open, sheetRef, listId, listRef, onClose }: MenuSheetPr
         <p className="type-nav-caps text-accent">Today {todaysHours()}</p>
       </Container>
 
-      <Container className="relative mt-10">
+      <Container className="relative mt-10 [@media(max-height:42rem)]:hidden">
         <h2 id={titleId} className="type-display-l">
           Good <span className="italic text-accent">morning.</span>
         </h2>
@@ -282,8 +296,8 @@ function MenuSheet({ id, open, sheetRef, listId, listRef, onClose }: MenuSheetPr
         />
         <RadialRing
           open={open}
-          size={SHEET_EMBLEM}
-          radius={SHEET_RADIUS}
+          size={short ? SHORT_EMBLEM : SHEET_EMBLEM}
+          radius={short ? SHORT_RADIUS : SHEET_RADIUS}
           tokenSize={SHEET_TOKEN}
           labels="always"
           listId={listId}
@@ -297,7 +311,7 @@ function MenuSheet({ id, open, sheetRef, listId, listRef, onClose }: MenuSheetPr
         </RadialRing>
       </div>
 
-      <div className="relative flex flex-col items-center gap-5 pt-6 pb-10">
+      <div className="relative flex flex-col items-center gap-5 pt-6 pb-10 [@media(max-height:42rem)]:absolute [@media(max-height:42rem)]:right-[var(--gutter)] [@media(max-height:42rem)]:bottom-6 [@media(max-height:42rem)]:p-0">
         <button
           type="button"
           onClick={() => onClose(true)}
@@ -306,7 +320,7 @@ function MenuSheet({ id, open, sheetRef, listId, listRef, onClose }: MenuSheetPr
         >
           <CloseIcon />
         </button>
-        <p aria-hidden="true" className="type-nav-caps text-muted">
+        <p aria-hidden="true" className="type-nav-caps text-muted [@media(max-height:42rem)]:hidden">
           Tap the emblem to close
         </p>
       </div>

@@ -1,4 +1,7 @@
+import { useLayoutEffect, useRef } from 'react'
+import { gsap } from 'gsap'
 import { TiltCard } from '../../components/TiltCard.tsx'
+import { useTiltAllowed } from '../../hooks/useTilt.ts'
 import type { Showcase } from '../../content/menu.ts'
 import { cx } from '../../lib/cx.ts'
 import { pad } from './helpers.ts'
@@ -10,15 +13,30 @@ type ShowcaseCardProps = { showcase: Showcase; className?: string }
  * The featured item as a layered card that tilts toward the cursor (design/Menu card — tilt
  * state + layers). Back to front: the ink card (L0), a blurred backdrop in a circle mask (L1,
  * depth 0.15), the cut-out cup (L2, 0.5), falling grounds screen-blended so their black drops
- * out (L3, 1), and a soft glare that follows the cursor (L4). Still on touch and reduced motion.
+ * out (L3, 1), and a soft glare that follows the cursor (L4).
+ *
+ * Touch and reduced motion: no tilt, no gyro. The layers sit still but slightly apart (as if the
+ * card leaned toward its top-right), so the depth still reads. Set through GSAP x/y, so the
+ * reveal's scale on the same layers keeps them (GSAP owns their transform).
  */
+const REST = { x: 12, y: -9 }
 export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
   const [first, ...rest] = showcase.name.split(' ')
+  const still = !useTiltAllowed()
+  const pictureRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const layers = pictureRef.current?.querySelectorAll<HTMLElement>('[data-depth]')
+    if (!layers) return
+    layers.forEach((layer) => {
+      const depth = Number(layer.dataset.depth) || 0
+      gsap.set(layer, still ? { x: REST.x * depth, y: REST.y * depth } : { x: 0, y: 0 })
+    })
+  }, [still])
 
   return (
     <TiltCard glare className={cx('rounded-card border border-line bg-ink p-6 lg:p-8', className)}>
       {/* L1–L3: the picture, in a circle with a brass hairline ring */}
-      <div data-reveal="photo" className="relative aspect-square">
+      <div ref={pictureRef} data-reveal="photo" className="relative aspect-square">
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
         <span className="absolute inset-[4%] overflow-hidden rounded-full">
           <img

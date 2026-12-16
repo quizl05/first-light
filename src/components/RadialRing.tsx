@@ -88,7 +88,8 @@ export function RadialRing({
   const tl = useRef<gsap.core.Timeline | null>(null)
   const openRef = useRef(open)
   const reduced = usePrefersReducedMotion()
-  const finePointer = useMediaQuery('(pointer: fine)')
+  // No dock on touch: only a hovering, fine pointer magnifies.
+  const finePointer = useMediaQuery('(hover: hover) and (pointer: fine)')
   const dockOn = dock && finePointer && !reduced
   const docks = useRef<DockSetters[]>([])
   const [diameter, setDiameter] = useState(0)

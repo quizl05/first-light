@@ -30,8 +30,9 @@ const linkClass = cx(
 )
 
 /**
- * Site header. Desktop (lg+): links left, emblem centred, icon buttons and the Menu pill right.
- * Below lg: emblem left; a toggle and the Menu pill right; links open in a panel under the bar.
+ * Site header, three columns at every size with the emblem centred. Desktop (lg+): links left,
+ * icon buttons and the Menu pill right. Below lg: the toggle left, the Menu pill right; the links
+ * open in a panel under the bar, which closes on a link, Escape or a tap outside the header.
  */
 export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false }: NavbarProps) {
   const [open, setOpen] = useState(false)
@@ -43,7 +44,8 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
   // From the shown page, so the underline moves with the swap, not when the URL changes.
   const { pathname } = usePageTransition().location
 
-  // Escape closes the panel and returns focus to the toggle.
+  // Escape closes the panel and returns focus to the toggle; a tap outside the header closes it.
+  const headerRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -51,12 +53,27 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
       setOpen(false)
       toggleRef.current?.focus()
     }
+    const onDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setOpen(false)
+    }
     document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
   }, [open])
+
+  // A new page closes the panel.
+  const [prevPath, setPrevPath] = useState(pathname)
+  if (pathname !== prevPath) {
+    setPrevPath(pathname)
+    setOpen(false)
+  }
 
   return (
     <header
+      ref={headerRef}
       data-navbar={sticky ? '' : undefined}
       className={cx(
         tone === 'dark' ? 'surface-ink' : 'surface-paper',
@@ -69,8 +86,22 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
       <Container
         as="nav"
         aria-label="Main"
-        className="flex h-18 items-center justify-between gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+        className="grid h-18 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4"
       >
+        {/* Mobile: the toggle for the links panel */}
+        <div className="lg:hidden">
+          <IconButton
+            ref={toggleRef}
+            label={open ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={open}
+            aria-controls={panelId}
+            onClick={() => setOpen((v) => !v)}
+            className="lg:hidden"
+          >
+            {open ? <CloseIcon /> : <LinesIcon />}
+          </IconButton>
+        </div>
+
         {/* Desktop links */}
         <ul className="hidden items-center gap-8 lg:flex">
           {navLinks.map((l) => (
@@ -89,7 +120,7 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
         </ul>
 
         {/* Emblem mark, links home */}
-        <TransitionLink to="/" aria-label="First Light, home" className="shrink-0 rounded-full lg:justify-self-center">
+        <TransitionLink to="/" aria-label="First Light, home" className="shrink-0 justify-self-center rounded-full">
           <Emblem variant="mark" size={44} tone={tone} />
         </TransitionLink>
 
@@ -107,16 +138,6 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
           >
             <InstagramIcon />
           </IconButton>
-          <IconButton
-            ref={toggleRef}
-            label={open ? 'Close navigation' : 'Open navigation'}
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => setOpen((v) => !v)}
-            className="lg:hidden"
-          >
-            {open ? <CloseIcon /> : <LinesIcon />}
-          </IconButton>
           <PillButton to="/menu" className="ms-1">
             Menu
           </PillButton>
@@ -127,7 +148,7 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full border-y border-line bg-surface text-fg lg:hidden"
+        className="absolute inset-x-0 top-full max-h-[calc(100svh-4.5rem)] overflow-y-auto overscroll-contain border-y border-line bg-surface text-fg lg:hidden"
       >
         <Container className="flex flex-col gap-6 py-6">
           <ul className="flex flex-col">

@@ -35,7 +35,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     if (reduced) return
 
     // Calm, cinematic feel: a softer follow (lerp 0.08, default 0.1) and 80% wheel distance.
-    const lenis = new Lenis({ autoRaf: false, lerp: 0.08, wheelMultiplier: 0.8 })
+    // Touch stays native (syncTouch off): Lenis only smooths wheel input, and still reports
+    // native touch scrolling to ScrollTrigger through its scroll event.
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.08, wheelMultiplier: 0.8, syncTouch: false })
     lenisRef.current = lenis
     lenis.on('scroll', ScrollTrigger.update)
 
