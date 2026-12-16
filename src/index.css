@@ -6,6 +6,7 @@
 /* Note: tracked uppercase labels (type-nav-caps) are a Floor 9 finding; kept on purpose because the brief and the /design frames specify them for First Light's nav and labels. */
 
 @import 'tailwindcss';
+@import './styles/fonts.css';
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/type.css';

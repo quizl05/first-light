@@ -31,6 +31,8 @@ export function BreakfastBlock({ section, number }: BlockProps) {
                   image={item.image}
                   className="aspect-[302/380] rounded-t-full rounded-b-[0.375rem] bg-paper-deep"
                   imgClassName="scale-[1.25]"
+                  // Two columns, then four (capped with the container at 1440), zoomed 1.25×.
+                  sizes="(min-width: 90rem) 24.5rem, (min-width: 64rem) 28vw, 56vw"
                 />
               )}
               <ItemText name={item.name} description={item.description} price={item.price} className="mt-4" />

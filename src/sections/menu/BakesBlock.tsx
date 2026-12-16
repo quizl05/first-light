@@ -29,12 +29,19 @@ export function BakesBlock({ section, number }: BlockProps) {
         {feature && (
           <div className="relative mx-auto aspect-square w-[min(100%,18.5rem)] lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:w-[min(100%,36rem)] lg:self-center">
             <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
-            <MaskedCutout image={feature} className="absolute! inset-[6%] rounded-full bg-paper/8" imgClassName="scale-[1.2]" />
+            {/* The circle (18.5 → 36rem) at 88%, zoomed 1.2×. */}
+            <MaskedCutout
+              image={feature}
+              className="absolute! inset-[6%] rounded-full bg-paper/8"
+              imgClassName="scale-[1.2]"
+              sizes="(min-width: 64rem) min(38rem, 45vw), 19.5rem"
+            />
             {feature.accent && (
               <MaskedCutout
                 image={feature.accent}
                 className="absolute! right-[-2%] bottom-[2%] size-[30%] rounded-full bg-green ring-1 ring-brass/60"
                 imgClassName="scale-[1.45]"
+                sizes="(min-width: 64rem) min(16rem, 19vw), 8rem"
               />
             )}
           </div>
@@ -48,7 +55,7 @@ export function BakesBlock({ section, number }: BlockProps) {
               className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-x-4 border-t border-line py-4 lg:grid-cols-[5.25rem_minmax(0,1fr)_auto] lg:gap-x-6 lg:py-5"
             >
               {item.image ? (
-                <MaskedCutout image={item.image} className="aspect-square rounded-full bg-paper/8" imgClassName="scale-[1.35]" />
+                <MaskedCutout image={item.image} className="aspect-square rounded-full bg-paper/8" imgClassName="scale-[1.35]" sizes="(min-width: 64rem) 7rem, 5rem" />
               ) : (
                 <span />
               )}

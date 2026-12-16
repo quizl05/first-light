@@ -48,17 +48,20 @@ const PHOTO_TILT = 4
 /**
  * A cut-out inside a mask (circle, arch or stadium); the mask carries the shape and tint.
  * On a fine pointer the mask leans ±4° toward the cursor (useTilt); `tilt={false}` keeps it still.
+ * `sizes`: the image's rendered width at each breakpoint, zoom (imgClassName scale) included.
  */
 export function MaskedCutout({
   image,
   className,
   imgClassName,
+  sizes,
   children,
   tilt = true,
 }: {
   image: MenuImage
   className?: string
   imgClassName?: string
+  sizes: string
   children?: ReactNode
   tilt?: boolean
 }) {
@@ -67,6 +70,8 @@ export function MaskedCutout({
     <span ref={ref} data-reveal="photo" className={cx('relative block overflow-hidden', className)}>
       <img
         src={image.src}
+        srcSet={image.srcSet}
+        sizes={sizes}
         alt={image.alt}
         width={1024}
         height={1024}

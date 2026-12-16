@@ -1,8 +1,10 @@
-import espressoTop from '../assets/images/cutouts/emblem-espresso-top.webp'
+import { picture } from '../lib/picture.ts'
 import { Container } from '../components/Container.tsx'
 import { EmblemMenu } from '../components/EmblemMenu.tsx'
 import { RoundButton } from '../components/RoundButton.tsx'
 import { address, hours, tagline } from '../content/site.ts'
+
+const espressoTop = picture('cutouts/emblem-espresso-top')
 
 /**
  * Home hero, static. Desktop: "First [cup] Light" on one line, tagline, address and hours,
@@ -26,12 +28,14 @@ export function Hero() {
             aria-hidden="true"
             className="inline-block h-[0.66em] w-[1.26em] overflow-hidden rounded-pill bg-paper-deep align-baseline"
           >
+            {/* A 98 → 176px wide pill (1.26em of the display size); the square image covers it. */}
             <img
-              src={espressoTop}
+              src={espressoTop.src}
+              srcSet={espressoTop.srcSet}
+              sizes="(min-width: 64rem) 11rem, 6.25rem"
               alt=""
               width={1024}
               height={1024}
-              fetchPriority="high"
               decoding="async"
               className="size-full object-cover"
             />

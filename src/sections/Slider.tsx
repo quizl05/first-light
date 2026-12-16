@@ -479,10 +479,15 @@ function SlideCard({ slide, index, count, isActive }: SlideCardProps) {
             <span className="absolute inset-[6%] overflow-hidden rounded-full bg-surface">
               <img
                 src={slide.image.src}
+                srcSet={slide.image.srcSet}
+                // The circle: 194px on mobile, 265 → 331px from lg (88% of the ring).
+                sizes="(min-width: 64rem) 21rem, 12.25rem"
                 alt={slide.image.alt}
                 width={1024}
                 height={1024}
+                // The first slide's photo is the LCP on mobile.
                 loading={index === 0 ? 'eager' : 'lazy'}
+                fetchPriority={index === 0 ? 'high' : undefined}
                 decoding="async"
                 draggable={false}
                 className={cx('size-full', slide.image.fit === 'cover' ? 'object-cover' : 'object-contain p-[8%]')}

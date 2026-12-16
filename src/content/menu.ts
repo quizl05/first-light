@@ -1,22 +1,7 @@
-import avocadoToast from '../assets/images/cutouts/avocado-toast.webp'
-import brownie from '../assets/images/cutouts/brownie.webp'
-import cappuccino from '../assets/images/cutouts/cappuccino.webp'
-import cheesecake from '../assets/images/cutouts/cheesecake.webp'
-import coffeeOfDay from '../assets/images/cutouts/coffee-of-day-pourover.webp'
-import cinnamonRoll from '../assets/images/cutouts/cinnamon-roll.webp'
-import croissant from '../assets/images/cutouts/croissant.webp'
-import doubleEspresso from '../assets/images/cutouts/double-espresso.webp'
-import eggsSoldiers from '../assets/images/cutouts/eggs-soldiers.webp'
-import granola from '../assets/images/cutouts/granola.webp'
-import icedFilter from '../assets/images/cutouts/iced-filter.webp'
-import teaGlass from '../assets/images/cutouts/tea-glass.webp'
-import poppySeedRoll from '../assets/images/cutouts/poppy-seed-roll.webp'
-import tiltBackdrop from '../assets/images/photos/tilt-bg.webp'
-import tiltParticles from '../assets/images/photos/tilt-particles.webp'
-import tiltSubject from '../assets/images/cutouts/tilt-subject.webp'
+import { picture, type Picture } from '../lib/picture.ts'
 import type { SectionTone } from '../components/Section.tsx'
 
-export type MenuImage = { src: string; alt: string }
+export type MenuImage = Picture & { alt: string }
 
 export type MenuItem = {
   name: string
@@ -57,9 +42,9 @@ export type Showcase = {
   volume: string
   note: string
   /** Back to front: blurred backdrop in the circle, the cut-out, falling grounds (screen-blended). */
-  backdrop: string
+  backdrop: Picture
   subject: MenuImage
-  particles: string
+  particles: Picture
 }
 
 /** Menu intro copy (design/Desktop 1440 — Menu). */
@@ -69,7 +54,7 @@ export const menuIntro = {
   titleItalic: 'first light',
   note: 'The menu, repainted every morning',
   text: 'Made here between seven and four. Order at the counter and we bring it to your table. Prices in złoty.',
-  cup: cappuccino,
+  cup: picture('cutouts/cappuccino'),
 }
 
 /**
@@ -92,34 +77,34 @@ export const menu: MenuSection[] = [
       number: 2,
       volume: '180 ml',
       note: 'Double shot, whole milk from a farm near Myślenice.',
-      backdrop: tiltBackdrop,
-      subject: { src: tiltSubject, alt: 'Flat white with a latte-art leaf in a cream cup on a saucer' },
-      particles: tiltParticles,
+      backdrop: picture('photos/tilt-bg'),
+      subject: { ...picture('cutouts/tilt-subject'), alt: 'Flat white with a latte-art leaf in a cream cup on a saucer' },
+      particles: picture('photos/tilt-particles'),
     },
     items: [
       {
         name: 'Coffee of the day',
         description: 'One single origin, poured over by hand. Ask what is on this morning. 250 ml.',
         price: 14,
-        image: { src: coffeeOfDay, alt: 'Filter coffee in a glass server' },
+        image: { ...picture('cutouts/coffee-of-day-pourover'), alt: 'Filter coffee in a glass server' },
       },
       {
         name: 'Espresso',
         description: 'A double shot, short and thick, with a glass of water. 40 ml.',
         price: 9,
-        image: { src: doubleEspresso, alt: 'Espresso in a cream cup with a thick crema' },
+        image: { ...picture('cutouts/double-espresso'), alt: 'Espresso in a cream cup with a thick crema' },
       },
       {
         name: 'Cappuccino',
         description: 'A single shot under steamed whole milk and a deep cap of foam. 180 ml.',
         price: 14,
-        image: { src: cappuccino, alt: 'Cappuccino with a leaf of latte art in a cream cup' },
+        image: { ...picture('cutouts/cappuccino'), alt: 'Cappuccino with a leaf of latte art in a cream cup' },
       },
       {
         name: 'Iced filter',
         description: 'This morning’s filter, brewed strong and poured over ice. 300 ml.',
         price: 16,
-        image: { src: icedFilter, alt: 'Iced filter coffee in a tall glass full of ice' },
+        image: { ...picture('cutouts/iced-filter'), alt: 'Iced filter coffee in a tall glass full of ice' },
       },
     ],
   },
@@ -136,25 +121,25 @@ export const menu: MenuSection[] = [
         name: 'Croissant',
         description: 'Laminated by hand the night before, baked at six. Butter and jam on the side.',
         price: 11,
-        image: { src: croissant, alt: 'A golden croissant' },
+        image: { ...picture('cutouts/croissant'), alt: 'A golden croissant' },
       },
       {
         name: 'Soft eggs',
         description: 'Two six-minute eggs, sourdough soldiers, salted butter.',
         price: 19,
-        image: { src: eggsSoldiers, alt: 'Two soft-boiled eggs in cups, one opened, with toast soldiers' },
+        image: { ...picture('cutouts/eggs-soldiers'), alt: 'Two soft-boiled eggs in cups, one opened, with toast soldiers' },
       },
       {
         name: 'Avocado on rye',
         description: 'Sliced avocado, lemon and chilli flakes on dark sourdough rye.',
         price: 24,
-        image: { src: avocadoToast, alt: 'Sliced avocado on a thick slice of toasted rye bread' },
+        image: { ...picture('cutouts/avocado-toast'), alt: 'Sliced avocado on a thick slice of toasted rye bread' },
       },
       {
         name: 'Granola',
         description: 'Oats baked with honey, thick yoghurt, berries and last autumn’s plum jam.',
         price: 17,
-        image: { src: granola, alt: 'A bowl of yoghurt topped with granola, raspberries and blueberries' },
+        image: { ...picture('cutouts/granola'), alt: 'A bowl of yoghurt topped with granola, raspberries and blueberries' },
       },
     ],
   },
@@ -166,35 +151,35 @@ export const menu: MenuSection[] = [
     title: 'Bakes',
     titleItalic: 'until the tray is empty',
     feature: {
-      src: cheesecake,
+      ...picture('cutouts/cheesecake'),
       alt: 'A slice of baked cheesecake on a cream plate',
       cutout: true,
-      accent: { src: poppySeedRoll, alt: 'A cut slice of makowiec showing its poppy-seed spiral' },
+      accent: { ...picture('cutouts/poppy-seed-roll'), alt: 'A cut slice of makowiec showing its poppy-seed spiral' },
     },
     items: [
       {
         name: 'Sernik',
         description: 'Baked cheesecake, Kraków style, on a thin shortbread base.',
         price: 15,
-        image: { src: cheesecake, alt: 'A slice of baked cheesecake' },
+        image: { ...picture('cutouts/cheesecake'), alt: 'A slice of baked cheesecake' },
       },
       {
         name: 'Makowiec',
         description: 'Poppy seed roll, lemon zest, thin icing.',
         price: 14,
-        image: { src: poppySeedRoll, alt: 'A slice of poppy seed roll' },
+        image: { ...picture('cutouts/poppy-seed-roll'), alt: 'A slice of poppy seed roll' },
       },
       {
         name: 'Cinnamon roll',
         description: 'Cardamom dough, cinnamon butter, a thin glaze while still warm.',
         price: 12,
-        image: { src: cinnamonRoll, alt: 'A glazed cinnamon roll' },
+        image: { ...picture('cutouts/cinnamon-roll'), alt: 'A glazed cinnamon roll' },
       },
       {
         name: 'Brownie',
         description: 'Dark chocolate and sea salt, still soft in the middle.',
         price: 13,
-        image: { src: brownie, alt: 'A square of brownie with a crackled top' },
+        image: { ...picture('cutouts/brownie'), alt: 'A square of brownie with a crackled top' },
       },
     ],
   },
@@ -205,7 +190,7 @@ export const menu: MenuSection[] = [
     tone: 'red',
     title: 'Tea &',
     titleItalic: 'other',
-    aside: { src: teaGlass, alt: 'Black tea with a slice of lemon, in a glass set in an engraved metal holder' },
+    aside: { ...picture('cutouts/tea-glass'), alt: 'Black tea with a slice of lemon, in a glass set in an engraved metal holder' },
     items: [
       { name: 'Black tea, lemon, in a glass', description: 'Loose leaf, in a metal holder.', price: 8 },
       { name: 'Fresh mint', description: 'A handful of leaves and hot water.', price: 10 },

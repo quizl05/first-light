@@ -49,6 +49,7 @@ export function CoffeeBlock({ section, number }: BlockProps) {
                   image={item.image}
                   className="row-span-2 size-18 rounded-full bg-paper/8 lg:col-span-2 lg:row-span-1 lg:mb-5 lg:size-[9.5rem]"
                   imgClassName="scale-[1.3]"
+                  sizes="(min-width: 64rem) 12.5rem, 6rem"
                 />
               )}
               <h3 className="type-item self-end lg:border-t lg:border-line lg:pt-3">{item.name}</h3>

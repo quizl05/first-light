@@ -10,12 +10,12 @@
     />
     <meta name="theme-color" content="#121110" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Instrument+Serif:ital@0;1&display=swap"
-    />
+    <!-- Self-hosted fonts (src/styles/fonts.css), Latin files of the three faces on the first screen of
+         both pages: Geist (nav, body), Instrument Serif roman and italic (the h1 and its italic line).
+         Without the italic the h1's second line swaps in late (CLS 0.005–0.007). -->
+    <link rel="preload" href="/src/assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/serif-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <div id="root"></div>

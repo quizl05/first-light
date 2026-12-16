@@ -6,6 +6,7 @@ import { ArrowIcon } from '../components/ArrowIcon.tsx'
 import { useLenis } from '../hooks/useLenis.ts'
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion.ts'
 import { PageTransitionContext, type PageTransitionApi } from '../lib/transitionContext.ts'
+import { preloadRoute } from '../routes.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -98,6 +99,8 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     if (phase.current === 'covering' && covering.current) return covering.current
 
     phase.current = 'covering'
+    // The page's code loads while the cover rises (sync() waits for it before the swap).
+    void preloadRoute(pathname).catch(() => {})
     setLabel(labels[pathname] ?? labels['/'])
     const root = rootRef.current!
     const path = pathRef.current!
@@ -160,6 +163,14 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
         // new page's pins are created at 0.
         scrollTo(0, { immediate: true })
         const target: Location = locationRef.current
+        // The new page must render whole in this swap. If its chunk can't load (offline, a
+        // stale deploy), fall back to a full page load of the URL.
+        try {
+          await preloadRoute(target.pathname)
+        } catch {
+          window.location.assign(target.pathname + target.search + target.hash)
+          return
+        }
         shownPath.current = target.pathname
         await new Promise<void>((resolve) => {
           committed.current = resolve

@@ -35,12 +35,14 @@ export function MenuIntro() {
                 aria-hidden="true"
                 className="inline-block h-[0.6em] w-[1.15em] lg:h-[0.74em] lg:w-[1.5em] overflow-hidden rounded-pill bg-paper-deep align-baseline"
               >
+                {/* A 64 → 210px pill, the cup zoomed 1.35×. */}
                 <img
-                  src={menuIntro.cup}
+                  src={menuIntro.cup.src}
+                  srcSet={menuIntro.cup.srcSet}
+                  sizes="(min-width: 64rem) 18rem, 5.5rem"
                   alt=""
                   width={1024}
                   height={1024}
-                  fetchPriority="high"
                   decoding="async"
                   className="size-full scale-[1.35] object-contain"
                 />

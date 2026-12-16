@@ -35,14 +35,17 @@ export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
 
   return (
     <TiltCard glare className={cx('rounded-card border border-line bg-ink p-6 lg:p-8', className)}>
-      {/* L1–L3: the picture, in a circle with a brass hairline ring */}
+      {/* L1–L3: the picture, in a circle with a brass hairline ring. The card's picture is 17rem wide on
+          mobile and 22.5rem from lg; sizes follow each layer (backdrop 100%, cup 88%, grounds 116%). */}
       <div ref={pictureRef} data-reveal="photo" className="relative aspect-square">
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
         <span aria-hidden="true" className="absolute inset-[4%] overflow-hidden rounded-full">
           <img
             data-depth="0.15"
             aria-hidden="true"
-            src={showcase.backdrop}
+            src={showcase.backdrop.src}
+            srcSet={showcase.backdrop.srcSet}
+            sizes="(min-width: 64rem) 22.5rem, 17rem"
             alt=""
             width={1024}
             height={1024}
@@ -54,6 +57,8 @@ export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
         <img
           data-depth="0.5"
           src={showcase.subject.src}
+          srcSet={showcase.subject.srcSet}
+          sizes="(min-width: 64rem) 20rem, 15rem"
           alt={showcase.subject.alt}
           width={1024}
           height={1024}
@@ -64,7 +69,9 @@ export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
         <img
           data-depth="1"
           aria-hidden="true"
-          src={showcase.particles}
+          src={showcase.particles.src}
+          srcSet={showcase.particles.srcSet}
+          sizes="(min-width: 64rem) 26rem, 20rem"
           alt=""
           width={1024}
           height={1024}

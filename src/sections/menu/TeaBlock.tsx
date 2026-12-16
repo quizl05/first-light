@@ -22,6 +22,7 @@ export function TeaBlock({ section, number }: BlockProps) {
             image={section.aside}
             className="col-start-2 row-start-1 h-[8.75rem] w-[6.5rem] rounded-pill bg-paper-light/15 lg:col-start-1 lg:h-[21.25rem] lg:w-[16rem]"
             imgClassName="scale-[1.55]"
+            sizes="(min-width: 64rem) 25rem, 10rem"
           />
         ) : (
           <span />

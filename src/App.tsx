@@ -8,7 +8,7 @@ import { useReveals } from './hooks/useReveals.ts'
 import { useRouteA11y } from './hooks/useRouteA11y.ts'
 import { useScrollToHash } from './hooks/useScrollToHash.ts'
 import Home from './pages/Home.tsx'
-import Menu from './pages/Menu.tsx'
+import { menuPage } from './routes.ts'
 
 // TEMPORARY (stage 2): style check page, only in `npm run dev`; left out of production builds.
 const Dev = import.meta.env.DEV ? lazy(() => import('./pages/Dev.tsx')) : null
@@ -24,20 +24,15 @@ export default function App() {
     <>
       <SkipLink />
       <Navbar transparentAtTop={location.pathname === '/'} />
-      <Routes location={location}>
-        <Route path="/" element={<Home />} />
-        <Route path="/menu" element={<Menu />} />
-        {Dev && (
-          <Route
-            path="/dev"
-            element={
-              <Suspense fallback={null}>
-                <Dev />
-              </Suspense>
-            }
-          />
-        )}
-      </Routes>
+      {/* /menu is code-split, but its chunk is in before it renders (routes.ts), so this
+          boundary only ever waits for the dev-only style page. */}
+      <Suspense fallback={null}>
+        <Routes location={location}>
+          <Route path="/" element={<Home />} />
+          <Route path="/menu" element={<menuPage.Page />} />
+          {Dev && <Route path="/dev" element={<Dev />} />}
+        </Routes>
+      </Suspense>
       <Footer />
     </>
   )
