@@ -42,7 +42,7 @@ const FLING = 0.18
  * moves on to the next slide. The last slide has only its hold, then the pin releases. So the pin
  * is (slides − 1 + HOLD) segments long, and entering it never moves anything at once.
  */
-const PIN_PER_SLIDE = 1.6
+const PIN_PER_SLIDE = 2.56
 const HOLD = 0.35
 const PIN_SCRUB = 1.2
 /**
