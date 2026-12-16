@@ -28,7 +28,7 @@ export function MenuIntro() {
 
           <p className="type-nav-caps hidden lg:mb-8 lg:block">{menuIntro.note}</p>
 
-          <h1 id="menu-title" className="type-display-xl min-w-0 max-lg:text-[clamp(3.5rem,2rem+6vw,4.875rem)]">
+          <h1 data-reveal="lines" id="menu-title" className="type-display-xl min-w-0 max-lg:text-[clamp(3.5rem,2rem+6vw,4.875rem)]">
             <span className="whitespace-nowrap">
               {menuIntro.title}{' '}
               <span

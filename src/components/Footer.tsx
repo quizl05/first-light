@@ -32,14 +32,14 @@ export function Footer() {
       <div className="surface-ink -mt-px">
         <Container className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 pt-2 pb-8 lg:pt-4 lg:pb-10">
           <div id="about" className="col-span-2 min-w-0 scroll-mt-10 lg:col-span-1">
-            <h2 id="footer-title" className="min-w-0">
+            <h2 data-reveal="lines" id="footer-title" className="min-w-0">
               <span className="type-display-l block">{footer.title}</span>
               <span className="type-display-italic mt-3 block text-accent lg:mt-6">{footer.titleItalic}</span>
             </h2>
             <p className="type-small mt-6 max-w-[27rem] text-muted lg:mt-8">{footer.story}</p>
           </div>
 
-          <div className="col-start-2 row-start-2 mt-10 self-start lg:row-start-1 lg:mt-0 lg:self-center">
+          <div data-reveal="pop" className="col-start-2 row-start-2 mt-10 self-start lg:row-start-1 lg:mt-0 lg:self-center">
             <RoundButton href="#top" arrow="up" size="lg">
               Back to top
             </RoundButton>

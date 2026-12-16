@@ -26,7 +26,7 @@ export function CoffeeBlock({ section, number }: BlockProps) {
       <Container className="grid gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-16">
         <div className="min-w-0">
           <SectionLabel number={number} meta={section.meta} />
-          <h2 id={`${section.id}-title`} className="mt-5 min-w-0">
+          <h2 data-reveal="lines" id={`${section.id}-title`} className="mt-5 min-w-0">
             <span className="type-display-l block">{section.title}</span>
             <span className="type-display-italic mt-4 block text-accent lg:mt-7">{section.titleItalic}</span>
           </h2>
@@ -40,6 +40,7 @@ export function CoffeeBlock({ section, number }: BlockProps) {
         <ul className="grid min-w-0 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-14 lg:self-center">
           {section.items.map((item) => (
             <li
+              data-reveal="row"
               key={item.name}
               className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-t border-line py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:items-stretch lg:gap-x-0 lg:border-t-0 lg:py-0"
             >

@@ -77,6 +77,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
   const phase = useRef<Phase>('idle')
   const covering = useRef<Promise<void> | null>(null)
   const syncing = useRef(false)
+  const settledWaiters = useRef<(() => void)[]>([])
   const committed = useRef<(() => void) | null>(null)
   const reducedRef = useRef(reduced)
 
@@ -174,6 +175,11 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       }
     } finally {
       syncing.current = false
+      if (phase.current === 'idle') {
+        const waiters = settledWaiters.current
+        settledWaiters.current = []
+        waiters.forEach((resolve) => resolve())
+      }
     }
   }, [cover, reveal, scrollTo, getLenis])
 
@@ -200,7 +206,17 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
     [cover, navigate],
   )
 
-  const api = useMemo<PageTransitionApi>(() => ({ location: displayed, go }), [displayed, go])
+  const whenSettled = useCallback(
+    () =>
+      new Promise<void>((resolve) => {
+        const idle = phase.current === 'idle' && !syncing.current && locationRef.current.pathname === shownPath.current
+        if (idle) resolve()
+        else settledWaiters.current.push(resolve)
+      }),
+    [],
+  )
+
+  const api = useMemo<PageTransitionApi>(() => ({ location: displayed, go, whenSettled }), [displayed, go, whenSettled])
 
   return (
     <PageTransitionContext.Provider value={api}>

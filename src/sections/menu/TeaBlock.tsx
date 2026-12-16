@@ -29,7 +29,7 @@ export function TeaBlock({ section, number }: BlockProps) {
 
         <div className="col-start-1 row-start-1 min-w-0 lg:col-start-2">
           <SectionLabel number={number} meta={section.meta} />
-          <h2 id={`${section.id}-title`} className="type-display-l mt-5 min-w-0">
+          <h2 data-reveal="lines" id={`${section.id}-title`} className="type-display-l mt-5 min-w-0">
             <span className="block">{section.title}</span>
             <span className="block italic">{section.titleItalic}</span>
           </h2>
@@ -38,6 +38,7 @@ export function TeaBlock({ section, number }: BlockProps) {
         <ul className="col-span-2 min-w-0 lg:col-span-1 lg:col-start-3 lg:row-start-1">
           {section.items.map((item) => (
             <li
+              data-reveal="row"
               key={item.name}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 border-t border-line py-3.5 lg:py-4"
             >

@@ -34,6 +34,8 @@ export function Section({
   return (
     <Tag
       data-surface={tone}
+      // Rounded blocks rise and ease their corners in as they enter (useReveals).
+      data-reveal={rounded ? 'section' : undefined}
       className={cx(
         'relative',
         toneClass[tone],

@@ -11,6 +11,8 @@ export type PageTransitionApi = {
   location: Location
   /** Navigate with the curve transition; ignored while one is running. */
   go: (to: Partial<Path>, options?: GoOptions) => void
+  /** Resolves once no transition is running: at once when idle, else when the cover has gone. */
+  whenSettled: () => Promise<void>
 }
 
 export const PageTransitionContext = createContext<PageTransitionApi | null>(null)

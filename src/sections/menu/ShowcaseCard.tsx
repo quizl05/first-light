@@ -18,7 +18,7 @@ export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
   return (
     <TiltCard glare className={cx('rounded-card border border-line bg-ink p-6 lg:p-8', className)}>
       {/* L1–L3: the picture, in a circle with a brass hairline ring */}
-      <div className="relative aspect-square">
+      <div data-reveal="photo" className="relative aspect-square">
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
         <span className="absolute inset-[4%] overflow-hidden rounded-full">
           <img

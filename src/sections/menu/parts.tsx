@@ -64,7 +64,7 @@ export function MaskedCutout({
 }) {
   const ref = useTilt<HTMLSpanElement>({ max: PHOTO_TILT, enabled: tilt })
   return (
-    <span ref={ref} className={cx('relative block overflow-hidden', className)}>
+    <span ref={ref} data-reveal="photo" className={cx('relative block overflow-hidden', className)}>
       <img
         src={image.src}
         alt={image.alt}

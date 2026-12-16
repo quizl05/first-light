@@ -15,7 +15,7 @@ export function BreakfastBlock({ section, number }: BlockProps) {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div className="min-w-0">
             <SectionLabel number={number} meta={section.meta} />
-            <h2 id={`${section.id}-title`} className="mt-4 min-w-0 lg:mt-5">
+            <h2 data-reveal="lines" id={`${section.id}-title`} className="mt-4 min-w-0 lg:mt-5">
               <span className="type-display-l">{section.title}</span>{' '}
               <span className="type-display-italic mt-3 block lg:ms-3 lg:mt-0 lg:inline">{section.titleItalic}</span>
             </h2>
@@ -25,7 +25,7 @@ export function BreakfastBlock({ section, number }: BlockProps) {
 
         <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 lg:mt-16 lg:grid-cols-4 lg:gap-x-8">
           {section.items.map((item, i) => (
-            <li key={item.name} className={i % 2 === 1 ? 'pt-12 lg:pt-16' : undefined}>
+            <li data-reveal="row" key={item.name} className={i % 2 === 1 ? 'pt-12 lg:pt-16' : undefined}>
               {item.image && (
                 <MaskedCutout
                   image={item.image}
