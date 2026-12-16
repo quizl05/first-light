@@ -17,7 +17,7 @@ const blocks: Record<MenuSection['id'], ComponentType<BlockProps>> = {
 /** Menu page, static: intro, then one block per section of src/content/menu.ts. */
 export default function Menu() {
   return (
-    <main className="surface-paper flex flex-col gap-3 pb-section">
+    <main id="main" tabIndex={-1} className="surface-paper flex flex-col gap-3 pb-section">
       <MenuIntro />
       {menu.map((section, i) => {
         const Block = blocks[section.id]

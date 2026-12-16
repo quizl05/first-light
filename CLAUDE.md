@@ -64,5 +64,5 @@ Shapes: circle and arch photo masks, thin hairline circles/arcs, large rounded s
 - [x] 13. Cursor-driven tilt + layered parallax cards
 - [x] 14. Scroll reveal animations (headlines, photos)
 - [x] 15. Mobile pass (tap radial menu, layouts at 390px)
-- [ ] 16. Reduced motion + accessibility pass
+- [x] 16. Reduced motion + accessibility pass
 - [ ] 17. Performance (image sizes, lazy loading, Lighthouse) + deploy

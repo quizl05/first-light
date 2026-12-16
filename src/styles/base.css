@@ -3,6 +3,8 @@
  *   fg      main text        muted   secondary text
  *   accent  italic 2nd lines label   tiny caps labels
  *   line    1px separators   focus-inner  contrast ring under the brass focus ring
+ * Focus ring contrast (3 : 1 needed): brass alone passes on ink (6.0); on paper (2.6), red (1.7)
+ * and green (3.2) the inner ring carries it: ink 15.8 on paper, paper-light 4.9 on red, 9.3 on green.
  * Brass text appears only on ink, and on green only at 24px+ (the italic second line).
  */
 @layer base {
@@ -34,7 +36,8 @@
     --accent: var(--color-brass);
     --label: var(--color-paper);
     --line: color-mix(in oklab, var(--color-paper) 18%, transparent);
-    --focus-inner: transparent;
+    /* Brass on green is only 3.2 : 1; the paper-light ring under it keeps the focus ring clear. */
+    --focus-inner: var(--color-paper-light);
   }
 
   .surface-red {
@@ -132,6 +135,14 @@
   }
   :focus:not(:focus-visible) {
     outline: none;
+  }
+  /*
+   * Programmatic focus targets (the page h1 after a route change, <main> from the skip link,
+   * hash targets) are not controls: no ring on them.
+   */
+  [tabindex='-1']:focus {
+    outline: none;
+    box-shadow: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

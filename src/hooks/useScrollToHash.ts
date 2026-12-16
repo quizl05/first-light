@@ -19,6 +19,7 @@ export function useScrollToHash() {
   const navigate = useNavigate()
   const { scrollTo } = useLenis()
   const lastPath = useRef<string | null>(null)
+  const lastKey = useRef<string | null>(null)
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -42,12 +43,23 @@ export function useScrollToHash() {
   useEffect(() => {
     const routeChanged = lastPath.current !== pathname
     lastPath.current = pathname
+    // A repeat run for the same history entry (StrictMode, first load) is not a jump.
+    const newEntry = lastKey.current !== null && lastKey.current !== key
+    lastKey.current = key
     // A new page: ScrollTrigger must not restore the old page's scroll position on its next refresh.
     if (routeChanged) ScrollTrigger.clearScrollMemory('manual')
 
     const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
     if (target) scrollTo(target, { immediate: routeChanged })
     else scrollTo(0, { immediate: routeChanged })
+
+    // A jump on the same page also moves focus, so Tab carries on from where the page now is
+    // ("Back to top" lands at the start of <main>). After a route change useRouteA11y focuses the h1.
+    if (routeChanged || !newEntry) return
+    const focusTarget = target ?? (hash === '' ? document.getElementById('main') : null)
+    if (!focusTarget) return
+    if (!focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1')
+    focusTarget.focus({ preventScroll: true })
     // `key` changes on every navigation, including a repeat of the same hash.
   }, [key, pathname, hash, scrollTo])
 }

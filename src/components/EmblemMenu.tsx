@@ -138,13 +138,16 @@ export function EmblemMenu({ size }: EmblemMenuProps) {
     <button
       ref={buttonRef}
       type="button"
-      aria-label="Site menu"
       aria-expanded={open}
       aria-controls={inline ? listId : sheetId}
+      aria-haspopup={inline ? undefined : 'dialog'}
       onPointerDown={(e) => (lastPointer.current = e.pointerType)}
       onClick={onButtonClick}
       className="relative z-10 block size-full rounded-full"
     >
+      {/* Named by text, not aria-label: the emblem's ring lettering is visible text, and the
+          name must not contradict it (the SVG itself is aria-hidden). */}
+      <span className="sr-only">Site menu</span>
       <Emblem size="100%" />
     </button>
   )

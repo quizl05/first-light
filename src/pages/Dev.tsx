@@ -30,7 +30,7 @@ const swatches = [
 
 export default function Dev() {
   return (
-    <main className="flex flex-col gap-inset pb-inset">
+    <main id="main" tabIndex={-1} className="flex flex-col gap-inset pb-inset">
       <Section tone="paper" padded={false} className="pt-section pb-8">
         <Container className="flex flex-col gap-8">
           <div className="flex flex-col gap-3">

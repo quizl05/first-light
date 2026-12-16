@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { instagramUrl, locationHref, navLinks } from '../content/site.ts'
 import { usePageTransition } from '../hooks/usePageTransition.ts'
 import { useScrolledPast } from '../hooks/useScrolledPast.ts'
@@ -64,6 +64,25 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
     }
   }, [open])
 
+  // Opening moves focus to the panel's first link.
+  const panelRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (open) panelRef.current?.querySelector<HTMLElement>('a[href]')?.focus()
+  }, [open])
+
+  /**
+   * Tab stays in the panel while it is open. The toggle sits in the bar above it (it is also the
+   * close button), so the loop is: toggle, the panel's links and buttons, back to the toggle.
+   */
+  const trapTab = (e: ReactKeyboardEvent) => {
+    if (!open || e.key !== 'Tab' || !panelRef.current || !toggleRef.current) return
+    const loop = [toggleRef.current, ...panelRef.current.querySelectorAll<HTMLElement>('a[href], button')]
+    const i = loop.indexOf(document.activeElement as HTMLElement)
+    if (i < 0) return
+    e.preventDefault()
+    loop[(i + (e.shiftKey ? -1 : 1) + loop.length) % loop.length].focus()
+  }
+
   // A new page closes the panel.
   const [prevPath, setPrevPath] = useState(pathname)
   if (pathname !== prevPath) {
@@ -74,6 +93,7 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
   return (
     <header
       ref={headerRef}
+      onKeyDown={trapTab}
       data-navbar={sticky ? '' : undefined}
       className={cx(
         tone === 'dark' ? 'surface-ink' : 'surface-paper',
@@ -93,6 +113,7 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
           <IconButton
             ref={toggleRef}
             label={open ? 'Close navigation' : 'Open navigation'}
+            aria-haspopup="dialog"
             aria-expanded={open}
             aria-controls={panelId}
             onClick={() => setOpen((v) => !v)}
@@ -144,9 +165,13 @@ export function Navbar({ tone = 'light', sticky = true, transparentAtTop = false
         </div>
       </Container>
 
-      {/* Mobile panel: shown and hidden instantly, no animation yet */}
+      {/* Mobile panel: a modal dialog, shown and hidden instantly (no motion to reduce) */}
       <div
         id={panelId}
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Navigation"
         hidden={!open}
         className="absolute inset-x-0 top-full max-h-[calc(100svh-4.5rem)] overflow-y-auto overscroll-contain border-y border-line bg-surface text-fg lg:hidden"
       >

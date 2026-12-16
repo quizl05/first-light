@@ -38,9 +38,10 @@ export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
       {/* L1–L3: the picture, in a circle with a brass hairline ring */}
       <div ref={pictureRef} data-reveal="photo" className="relative aspect-square">
         <span aria-hidden="true" className="absolute inset-0 rounded-full border border-brass/60" />
-        <span className="absolute inset-[4%] overflow-hidden rounded-full">
+        <span aria-hidden="true" className="absolute inset-[4%] overflow-hidden rounded-full">
           <img
             data-depth="0.15"
+            aria-hidden="true"
             src={showcase.backdrop}
             alt=""
             width={1024}
@@ -62,6 +63,7 @@ export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
         />
         <img
           data-depth="1"
+          aria-hidden="true"
           src={showcase.particles}
           alt=""
           width={1024}
