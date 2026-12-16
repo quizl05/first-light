@@ -19,8 +19,10 @@ function pageMetaPlugin(siteUrl: string): Plugin {
 
   return {
     name: 'page-meta',
+    // 'pre': Vite's own HTML pass rewrites relative URLs in meta[og:image] etc. (in dev, on
+    // non-root pages it prefixes "/"), so it must see the finished absolute URLs, not placeholders.
     transformIndexHtml: {
-      order: 'post',
+      order: 'pre',
       handler: (html) =>
         html
           .replaceAll('__PAGE_TITLE__', escapeHtml(home.title))
