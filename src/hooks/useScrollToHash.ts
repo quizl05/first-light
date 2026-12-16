@@ -9,9 +9,8 @@ import { usePageTransition } from './usePageTransition.ts'
  *
  * - Same-page hash links (`<a href="#about">`, the menu pills, "Back to top") are caught with
  *   one delegated click listener: no native jump, the hash goes into the router history instead.
- * - Each history entry then scrolls once: to its hash target (eased on the same page, instant
- *   after a route change or on first load), or to the top.
- * - `#top` has no element: it clears the hash and eases to the top.
+ * - Each history entry then jumps once, instantly: to its hash target, or to the top.
+ * - `#top` has no element: it clears the hash and jumps to the top.
  */
 export function useScrollToHash() {
   // The shown location: after a route change it updates at full cover, with the new page in place.
@@ -50,12 +49,14 @@ export function useScrollToHash() {
     if (routeChanged) ScrollTrigger.clearScrollMemory('manual')
 
     const target = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null
-    if (target) scrollTo(target, { immediate: routeChanged })
-    else scrollTo(0, { immediate: routeChanged })
+    scrollTo(target ?? 0)
 
     // A jump on the same page also moves focus, so Tab carries on from where the page now is
     // ("Back to top" lands at the start of <main>). After a route change useRouteA11y focuses the h1.
     if (routeChanged || !newEntry) return
+    // Re-measure after the jump (the page transition does this itself after a route change).
+    // Reveals passed on the way fire too: a once-trigger that is skipped still gets its onEnter.
+    requestAnimationFrame(() => ScrollTrigger.refresh())
     const focusTarget = target ?? (hash === '' ? document.getElementById('main') : null)
     if (!focusTarget) return
     if (!focusTarget.hasAttribute('tabindex')) focusTarget.setAttribute('tabindex', '-1')

@@ -15,7 +15,7 @@ export function SkipLink() {
         if (!main) return
         e.preventDefault()
         main.focus({ preventScroll: true })
-        scrollTo(main, { immediate: true })
+        scrollTo(main)
       }}
       className="surface-ink fixed top-3 left-3 z-60 inline-flex h-11 items-center rounded-pill px-5 text-[0.9375rem] font-medium not-focus:sr-only"
     >

@@ -161,7 +161,7 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
 
         // Top of the old page first: its slider pin is reverted at 0 when it unmounts, and the
         // new page's pins are created at 0.
-        scrollTo(0, { immediate: true })
+        scrollTo(0)
         const target: Location = locationRef.current
         // The new page must render whole in this swap. If its chunk can't load (offline, a
         // stale deploy), fall back to a full page load of the URL.

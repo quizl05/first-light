@@ -8,19 +8,31 @@ import { ScrollContext, type ScrollApi } from '../lib/scrollContext.ts'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/** Anchor jumps: about a second, fast out of the gate, long soft landing. */
-const JUMP_DURATION = 1.1
-const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t))
-
 /** Height of the sticky navbar, measured live so it follows the breakpoints. */
 function navbarHeight() {
   return document.querySelector<HTMLElement>('[data-navbar]')?.offsetHeight ?? 0
 }
 
 /**
+ * An element's top in the document, from layout (offsetTop), so transforms don't count: a
+ * section waiting for its reveal sits 56px lower until it plays, and a jump must land on where
+ * it will be, not where it is drawn.
+ */
+function layoutTop(el: HTMLElement) {
+  let top = 0
+  for (let node: HTMLElement | null = el; node; node = node.offsetParent as HTMLElement | null) top += node.offsetTop
+  return top
+}
+
+function scrollMargin(el: HTMLElement) {
+  return Number.parseFloat(getComputedStyle(el).scrollMarginTop) || 0
+}
+
+/**
  * One Lenis instance for the whole app, driven by gsap.ticker so GSAP and the scroll share a
  * frame, with ScrollTrigger updated on every Lenis scroll. Under prefers-reduced-motion no
- * instance is made: the page keeps native scroll and every jump is instant.
+ * instance is made: the page keeps native scroll. Jumps (scrollTo) are always instant; only
+ * wheel/trackpad scrolling is smoothed.
  */
 export function LenisProvider({ children }: { children: ReactNode }) {
   const reduced = usePrefersReducedMotion()
@@ -58,22 +70,11 @@ export function LenisProvider({ children }: { children: ReactNode }) {
   const api = useMemo<ScrollApi>(
     () => ({
       getLenis: () => lenisRef.current,
-      scrollTo(target, { immediate = false } = {}) {
+      scrollTo(target) {
+        const top = typeof target === 'number' ? target : layoutTop(target) - navbarHeight() - scrollMargin(target)
         const lenis = lenisRef.current
-        const offset = typeof target === 'number' ? 0 : -navbarHeight()
-
-        if (lenis) {
-          // Lenis subtracts the element's scroll-margin-top itself.
-          lenis.scrollTo(target, { offset, immediate, force: true, duration: JUMP_DURATION, easing: easeOutExpo })
-          return
-        }
-
-        let top = target as number
-        if (typeof target !== 'number') {
-          const margin = Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0
-          top = target.getBoundingClientRect().top + window.scrollY + offset - margin
-        }
-        window.scrollTo({ top, behavior: 'instant' })
+        if (lenis) lenis.scrollTo(top, { immediate: true, force: true })
+        else window.scrollTo({ top, behavior: 'instant' })
       },
     }),
     [],
