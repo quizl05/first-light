@@ -11,7 +11,6 @@ import { ShowcaseCard } from './ShowcaseCard.tsx'
  */
 export function CoffeeBlock({ section, number }: BlockProps) {
   const { showcase } = section
-  const featured = showcase ? section.items.findIndex((it) => it.name === showcase.item) : -1
   return (
     <Section tone={section.tone} rounded {...anchorProps(section)}>
       {/* Curved ground and a hairline arc, decoration only */}
@@ -33,13 +32,8 @@ export function CoffeeBlock({ section, number }: BlockProps) {
           </h2>
           {section.intro && <p className="type-small mt-6 hidden max-w-[20rem] text-muted lg:block">{section.intro}</p>}
 
-          {showcase && featured >= 0 && (
-            <ShowcaseCard
-              showcase={showcase}
-              item={section.items[featured]}
-              number={featured + 1}
-              className="mx-auto mt-10 w-[min(100%,20rem)] lg:mx-0 lg:w-[26.5rem]"
-            />
+          {showcase && (
+            <ShowcaseCard showcase={showcase} className="mx-auto mt-10 w-full max-w-[20rem] lg:mx-0 lg:max-w-[26.5rem]" />
           )}
         </div>
 
@@ -47,7 +41,7 @@ export function CoffeeBlock({ section, number }: BlockProps) {
           {section.items.map((item) => (
             <li
               key={item.name}
-              className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-t border-line py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch lg:gap-x-0 lg:border-t-0 lg:py-0"
+              className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 border-t border-line py-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:content-start lg:items-stretch lg:gap-x-0 lg:border-t-0 lg:py-0"
             >
               {item.image && (
                 <MaskedCutout

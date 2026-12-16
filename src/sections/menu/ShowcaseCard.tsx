@@ -1,10 +1,10 @@
 import { TiltCard } from '../../components/TiltCard.tsx'
-import type { MenuItem, Showcase } from '../../content/menu.ts'
+import type { Showcase } from '../../content/menu.ts'
 import { cx } from '../../lib/cx.ts'
 import { pad } from './helpers.ts'
 import { Price } from './parts.tsx'
 
-type ShowcaseCardProps = { showcase: Showcase; item: MenuItem; number: number; className?: string }
+type ShowcaseCardProps = { showcase: Showcase; className?: string }
 
 /**
  * The featured item as a layered card that tilts toward the cursor (design/Menu card — tilt
@@ -12,8 +12,8 @@ type ShowcaseCardProps = { showcase: Showcase; item: MenuItem; number: number; c
  * depth 0.15), the cut-out cup (L2, 0.5), falling grounds screen-blended so their black drops
  * out (L3, 1), and a soft glare that follows the cursor (L4). Still on touch and reduced motion.
  */
-export function ShowcaseCard({ showcase, item, number, className }: ShowcaseCardProps) {
-  const [first, ...rest] = item.name.split(' ')
+export function ShowcaseCard({ showcase, className }: ShowcaseCardProps) {
+  const [first, ...rest] = showcase.name.split(' ')
 
   return (
     <TiltCard glare className={cx('rounded-card border border-line bg-ink p-6 lg:p-8', className)}>
@@ -50,21 +50,21 @@ export function ShowcaseCard({ showcase, item, number, className }: ShowcaseCard
           height={1024}
           loading="lazy"
           decoding="async"
-          className="pointer-events-none absolute -inset-[8%] size-[116%] max-w-none object-cover opacity-55 mix-blend-screen"
+          className="pointer-events-none absolute -inset-[8%] size-[116%] max-w-none object-cover opacity-55 mix-blend-screen [mask-image:radial-gradient(closest-side,black_45%,transparent)]"
         />
       </div>
 
       {/* Name, price and note below the picture */}
       <div className="relative mt-6 lg:mt-8">
         <p className="type-nav-caps flex gap-3 text-label">
-          <span>No. {pad(number)}</span>
+          <span>No. {pad(showcase.number)}</span>
           <span>{showcase.volume}</span>
         </p>
         <div className="mt-3 flex items-baseline justify-between gap-4">
           <p className="type-display-m">
             {first} {rest.length > 0 && <span className="italic">{rest.join(' ')}</span>}
           </p>
-          <Price value={item.price} />
+          <Price value={showcase.price} />
         </div>
         <p className="type-small mt-3 max-w-[21rem] text-muted">{showcase.note}</p>
       </div>

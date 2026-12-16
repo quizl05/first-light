@@ -7,7 +7,6 @@ import cinnamonRoll from '../assets/images/cutouts/cinnamon-roll.webp'
 import croissant from '../assets/images/cutouts/croissant.webp'
 import doubleEspresso from '../assets/images/cutouts/double-espresso.webp'
 import eggsSoldiers from '../assets/images/cutouts/eggs-soldiers.webp'
-import flatWhite from '../assets/images/cutouts/flat-white.webp'
 import granola from '../assets/images/cutouts/granola.webp'
 import icedFilter from '../assets/images/cutouts/iced-filter.webp'
 import teaGlass from '../assets/images/cutouts/tea-glass.webp'
@@ -50,8 +49,11 @@ export type MenuSection = {
 }
 
 export type Showcase = {
-  /** Name of the item in this section's list it features: number, name and price come from there. */
-  item: string
+  /** The featured item. It is not repeated in the section's list. */
+  name: string
+  price: number
+  /** "No. 02" on the card (design/Menu card — tilt state + layers). */
+  number: number
   volume: string
   note: string
   /** Back to front: blurred backdrop in the circle, the cut-out, falling grounds (screen-blended). */
@@ -85,7 +87,9 @@ export const menu: MenuSection[] = [
     titleItalic: 'poured slowly',
     intro: 'Beans roasted twice a week in Nowa Huta. One single origin on filter, one house blend for milk.',
     showcase: {
-      item: 'Flat white',
+      name: 'Flat white',
+      price: 15,
+      number: 2,
       volume: '180 ml',
       note: 'Double shot, whole milk from a farm near Myślenice.',
       backdrop: tiltBackdrop,
@@ -106,10 +110,10 @@ export const menu: MenuSection[] = [
         image: { src: doubleEspresso, alt: 'Espresso in a cream cup with a thick crema' },
       },
       {
-        name: 'Flat white',
-        description: 'Double shot, whole milk from a farm near Myślenice. 180 ml.',
-        price: 15,
-        image: { src: flatWhite, alt: 'Flat white with a latte-art leaf, on a saucer' },
+        name: 'Cappuccino',
+        description: 'A single shot under steamed whole milk and a deep cap of foam. 180 ml.',
+        price: 14,
+        image: { src: cappuccino, alt: 'Cappuccino with a leaf of latte art in a cream cup' },
       },
       {
         name: 'Iced filter',

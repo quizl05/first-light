@@ -32,7 +32,7 @@ export const slides: Slide[] = [
     title: 'Huila,',
     titleItalic: 'Colombia',
     text: 'Washed caturra, roasted light. Red apple, panela and a dry cocoa finish.',
-    items: [menuItem('coffee', 'Coffee of the day'), menuItem('coffee', 'Espresso'), menuItem('coffee', 'Flat white')],
+    items: [menuItem('coffee', 'Coffee of the day'), menuItem('coffee', 'Espresso'), menuItem('coffee', 'Cappuccino')],
     // Dark photo on purpose: the pour-over cut-out is the menu's Coffee of the day.
     image: {
       src: espressoDark,
