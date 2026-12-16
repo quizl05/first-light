@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- The First Light emblem mark (src/components/Emblem.tsx, variant "mark") on a paper disc, so it reads on light and dark tabs. -->
+  <circle cx="100" cy="100" r="95" fill="#F2EADB" stroke="#B8893A" stroke-width="10"/>
+  <g transform="translate(100 100) scale(1.7) translate(-103 -102)">
+    <path d="M 88 72 A 12 12 0 0 1 112 72 Z" fill="#B8893A"/>
+    <line x1="77" y1="72.5" x2="123" y2="72.5" stroke="#B8893A" stroke-width="2.4"/>
+    <g fill="none" stroke="#121110" stroke-width="4">
+      <path d="M 133.5 103.5 h 2.5 a 6 6 0 0 1 0 12 h -2.5" stroke-linecap="round"/>
+      <circle cx="100" cy="109" r="32.5"/>
+      <circle cx="100" cy="109" r="25" fill="#121110" stroke="none"/>
+    </g>
+  </g>
+</svg>

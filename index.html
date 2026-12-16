@@ -3,12 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>First Light — Coffee at first light</title>
-    <meta
-      name="description"
-      content="First Light is a neighbourhood coffee shop that opens at 7:00. Espresso, filter, breakfast and pastries — coffee at first light."
-    />
-    <meta name="theme-color" content="#121110" />
+    <!-- __PAGE_*__ and __SITE_URL__ are filled per page by the pageMeta plugin (vite.config.ts, src/content/meta.ts). -->
+    <title>__PAGE_TITLE__</title>
+    <meta name="description" content="__PAGE_DESCRIPTION__" />
+    <link rel="canonical" href="__PAGE_URL__" />
+    <meta name="theme-color" content="#F2EADB" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="First Light" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content="__PAGE_TITLE__" />
+    <meta property="og:description" content="__PAGE_DESCRIPTION__" />
+    <meta property="og:url" content="__PAGE_URL__" />
+    <meta property="og:image" content="__SITE_URL__/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="First Light — a coffee bar in Kazimierz, Kraków, that opens at seven" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="__PAGE_TITLE__" />
+    <meta name="twitter:description" content="__PAGE_DESCRIPTION__" />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.jpg" />
+    <meta name="twitter:image:alt" content="First Light — a coffee bar in Kazimierz, Kraków, that opens at seven" />
 
     <!-- Self-hosted fonts (src/styles/fonts.css), Latin files of the three faces on the first screen of
          both pages: Geist (nav, body), Instrument Serif roman and italic (the h1 and its italic line).

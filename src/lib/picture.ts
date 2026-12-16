@@ -3,8 +3,8 @@
  * variants beside it (name-256.webp …). `picture('cutouts/croissant')` returns the original as
  * `src` and all four widths as `srcSet`; each <img> adds its own `sizes`.
  *
- * The variants were resized from the originals in headless Chrome (canvas, high-quality
- * smoothing, WebP q 0.86 cut-outs / 0.82 photos). A new image needs the same three files.
+ * A new image needs the same three files: `npm run images` (scripts/images.mjs) makes them.
+ * flat-white is not on the site, so it is kept out of the build.
  */
 const files = import.meta.glob<string>(['../assets/images/**/*.webp', '!**/flat-white*'], {
   eager: true,
